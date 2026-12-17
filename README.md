@@ -43,6 +43,7 @@ domain root.
 - `app.js`: page markup, navigation, accessible guide tabs, and the pot-odds quiz.
 - `styles.css`: shared desktop and mobile styles.
 - `assets/artwork/`: optimized WebP crops of the original PNG mockups. The originals remain in the parent project folder.
+- `assets/brands/`: CPC and sponsor logos.
 - `scripts/`: development server, static build, render checks, standalone preview.
 
 The checks render all six page templates, verify their headings and internal
@@ -64,4 +65,12 @@ that form and never collects registration data itself.
 The public CampusGroups listing supplies the board names. Confirm any changes
 for the upcoming semester. The fall freeroll recap supplies the published
 podium. Add official payouts and newer results once available. Other items to
-confirm are e-board applications, alumni placements, and approved sponsor logos.
+confirm are e-board applications and alumni placements.
+
+
+Sponsor artwork comes from [SLOWPLAY](https://www.slowplay.store/),
+[Jane Street](https://www.janestreet.com/), [Susquehanna](https://sig.com/),
+[Polymarket](https://polymarket.com/brand), and [Pure Poker](https://pure-poker.webflow.io/).
+The [Hudson River Trading](https://commons.wikimedia.org/wiki/File:Hudson_River_Trading_Logo.svg)
+and [Citadel](https://commons.wikimedia.org/wiki/File:Citadel_LLC_Logo.svg) files are
+copies of company artwork archived by Wikimedia Commons.

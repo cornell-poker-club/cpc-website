@@ -1,4 +1,4 @@
-import { club, artwork, pageTitles } from './content.js';
+import { club, artwork, sponsorsList, coreValues, pageTitles } from './content.js';
 
 const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const external = (href, label, className = 'text-link') => `<a class="${className}" href="${escape(href)}" target="_blank" rel="noopener noreferrer">${label} <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>`;
@@ -9,7 +9,7 @@ const pending = text => `<span class="pending"><span aria-hidden="true"></span>$
 const asset = path => path;
 const cardArt = name => `<img class="card-art" src="${asset('/assets/artwork/' + name + '-card.webp')}" alt="" decoding="async">`;
 const art = page => `<div class="hero-art"><img src="${asset(artwork[page])}" alt="" fetchpriority="high"></div>`;
-const hero = (page, eyebrow, title, subtitle, actions = '') => `<section class="hero hero-${page}" aria-labelledby="page-title"><div class="hero-copy">${pill(eyebrow)}<h1 id="page-title">${title}</h1><p class="hero-subtitle">${subtitle}</p>${actions ? `<div class="hero-actions">${actions}</div>` : ''}</div>${art(page)}</section>`;
+const hero = (page, eyebrow, title, subtitle, actions = '') => `<section class="hero hero-${page}" aria-labelledby="page-title"><div class="hero-copy">${eyebrow ? pill(eyebrow) : ''}<h1 id="page-title">${title}</h1><p class="hero-subtitle">${subtitle}</p>${actions ? `<div class="hero-actions">${actions}</div>` : ''}</div>${art(page)}</section>`;
 const meetingDetails = () => `<dl class="meeting-details"><div><dt>When</dt><dd>${club.meeting.day ? escape([club.meeting.day, club.meeting.time].filter(Boolean).join(' · ')) : 'Day & time TBA'}</dd></div><div><dt>Where</dt><dd>${club.meeting.location ? escape(club.meeting.location) : 'Location TBA'}</dd></div><div><dt>Who</dt><dd>All skill levels welcome</dd></div></dl>`;
 const cta = (title = 'There’s a seat for you.', text = 'New to poker? Playing for years? Come join the table.') => `<section class="join-banner"><div>${pill('YOUR NEXT HAND STARTS HERE')}<h2>${title}</h2><p>${text}</p></div>${link('/play', 'Join CPC', 'button')}</section>`;
 
@@ -48,7 +48,7 @@ function pastResults() {
 }
 
 function home() {
-  return hero('home', 'A CORNELL COMMUNITY, AT THE TABLE', 'Good things happen<br> to good players.', 'Weekly poker meetings and semesterly tournaments.', link('/play', 'Join CPC', 'button') + link('/events', 'View events', 'button button-outline')) +
+  return hero('home', '', 'Welcome to Cornell Poker!', 'Good things happen to good players.', link('/play', 'Join CPC', 'button') + link('/events', 'View events', 'button button-outline')) +
   `<section class="path-grid" aria-label="Find your next step">${featuredEvent()}<article class="path-card">${cardArt('play')}<div><h2>Play</h2><p>Find your people.<br>Pull up a chair.</p></div>${link('/play', 'Join the table')}</article><article class="path-card">${cardArt('learn')}<div><h2>Learn</h2><p>A little curiosity.<br>A better next hand.</p></div>${link('/education', 'Explore education')}</article><article class="path-card">${cardArt('compete')}<div><h2>Compete</h2><p>Put your game to the test.<br>See how you stack up.</p></div>${external(club.leaderboard, 'View leaderboard')}</article></section>` +
   `<section class="section community-intro">${pill('MORE THAN THE CARDS')}<h2>A good game.<br>An even better community.</h2><div><p>Weekly poker meetings and semesterly tournaments. A place to learn a new game, think through a tough hand, and meet people across Cornell.</p><p>Bring your curiosity. We’ll make room at the table.</p>${link('/about', 'Get to know CPC')}</div></section>` + cta();
 }
@@ -71,13 +71,33 @@ function play() {
   `<section class="section">${sectionHeading('COME AS YOU ARE', 'Find your way to the table.', 'You don’t need experience to get started.')}<div class="join-grid"><article class="join-card"><span class="card-number">01 / SAY HELLO</span><h3>Join the community</h3><p>Catch club announcements, talk through hands, and find the next meetup.</p>${external(club.discord, 'Open Discord')}${external(club.instagram, 'Find us on Instagram')}</article><article class="join-card"><span class="card-number">02 / PULL UP A CHAIR</span><h3>Weekly G-body</h3><p>Come play, learn the rules, or just meet the club.</p>${meetingDetails()}${link('/events', 'See events')}</article><article class="join-card"><span class="card-number">03 / MAKE IT YOURS</span><h3>Join the e-board</h3><p>Help bring our meetings, tournaments, and community to life. Applications for the next semester will be shared here.</p>${club.applications ? external(club.applications, 'Apply to the e-board') : pending('Application dates & link TBA')}</article></div></section>` +
   `<section class="section first-meeting">${pill('FIRST TIME?')}<h2>You bring the curiosity.</h2><div><details><summary>Do I need to know how to play?</summary><p>No. All skill levels are welcome. Start with our Education page, or ask a member to walk you through your first hand.</p></details><details><summary>How do I find the next meeting?</summary><p>Check the Events page and Discord announcements. The weekly schedule and location will be listed once confirmed.</p></details><details><summary>How do I contact the club?</summary><p>Email <a href="mailto:cornellpoker@gmail.com">cornellpoker@gmail.com</a>.</p></details></div></section><section class="closing-line"><span aria-hidden="true">♠</span><h2>Come learn. Come play.<br><em>Win big.</em></h2></section>`;
 }
+function aboutValues() {
+  return `<section class="section" aria-labelledby="values-title">
+    <h2 id="values-title">Our core values</h2>
+    <ul class="values-grid">
+      ${coreValues.map(([title, description]) => `<li class="editorial-card"><h3>${title}</h3><p>${description}</p></li>`).join('')}
+    </ul>
+    <p class="club-acknowledgment">The Cornell Poker Club acknowledges that poker is a game of skill that involves luck. We do not endorse any form of gambling.</p>
+  </section>`;
+}
+
 function about() {
-  return hero('about', 'THE PEOPLE BEHIND THE POKER', 'More than<br> a game.', 'A community built around the table.', link('/play', 'Find your seat', 'button')) +
-  `<section class="section community-intro">${pill('ONE TABLE. MANY STORIES.')}<h2>A shared love<br>of the game.</h2><div><p>Cornell Poker Club brings students together to learn poker, share ideas, and enjoy the game. From weekly general body meetings to semesterly tournaments, there’s room to grow and a reason to come back.</p><p>All skill levels are welcome. Whether you’re learning what beats a flush or reviewing your latest tournament hand, the conversation starts here.</p></div></section><section class="section history-section">${sectionHeading('HOW WE GOT HERE', 'Our story')}<div class="editorial-card"><p>${club.history ? escape(club.history) : 'Our club history is being put together. Founding details and milestones will be added once verified.'}</p>${external(club.historySource, 'Read the club’s original About page')}</div></section><section class="section">${sectionHeading('MEET THE TEAM', 'Our e-board', 'The people making the meetings, tournaments, and community happen.')}<div class="editorial-card"><ul class="board-grid">${club.board.map(([name, role]) => `<li><strong>${escape(name)}</strong><span>${escape(role)}</span></li>`).join('')}</ul>${external(club.campusGroups, 'See the Cornell CampusGroups roster')}</div></section><section class="section">${sectionHeading('BEYOND THE TABLE', 'Alumni Placements', 'Where members take their curiosity next.')}<div class="editorial-card"><h3>A community that keeps going.</h3><p>Alumni placements and stories will be shared once confirmed and approved for publication.</p>${pending('Alumni details pending')}</div></section>` + cta();
+  return hero('about', 'THE PEOPLE BEHIND THE POKER', 'More than<br> a game.', 'A community built around the table.', link('/play', 'Find your seat', 'button') + external(club.linkedin, 'Cornell Poker Club on LinkedIn', 'button button-outline')) +
+  `<section class="section community-intro">${pill('ONE TABLE. MANY STORIES.')}<h2>A shared love<br>of the game.</h2><div><p>Cornell Poker Club brings students together to learn poker, share ideas, and enjoy the game. From weekly general body meetings to semesterly tournaments, there’s room to grow and a reason to come back.</p><p>All skill levels are welcome. Whether you’re learning what beats a flush or reviewing your latest tournament hand, the conversation starts here.</p></div></section>${aboutValues()}<section class="section history-section">${sectionHeading('HOW WE GOT HERE', 'Our story')}<div class="editorial-card"><p>${club.history ? escape(club.history) : 'Our club history is being put together. Founding details and milestones will be added once verified.'}</p>${external(club.historySource, 'Read the club’s original About page')}</div></section><section class="section">${sectionHeading('MEET THE TEAM', 'Our e-board', 'The people making the meetings, tournaments, and community happen.')}<div class="editorial-card"><ul class="board-grid">${club.board.map(([name, role]) => `<li><strong>${escape(name)}</strong><span>${escape(role)}</span></li>`).join('')}</ul>${external(club.campusGroups, 'See the Cornell CampusGroups roster')}</div></section><section class="section">${sectionHeading('BEYOND THE TABLE', 'Alumni Placements', 'Where members take their curiosity next.')}<div class="editorial-card"><h3>A community that keeps going.</h3><p>Alumni placements and stories will be shared once confirmed and approved for publication.</p>${pending('Alumni details pending')}</div></section>` + cta();
 }
 function sponsors() {
-  return hero('sponsors', 'SUPPORTING EVERY SEAT', 'Supporting<br> every seat.', 'Partner with Cornell Poker Club to support our events, education, and student poker community.', link('mailto:cornellpoker@gmail.com', 'Partner with CPC', 'button')) +
-  `<section class="section">${sectionHeading('THANK YOU FOR THE SUPPORT', 'Our partners', 'Making more room to play, learn, and connect.')}<div class="sponsor-grid"><article class="sponsor-card"><span class="card-number">EQUIPMENT PARTNER</span><div class="sponsor-wordmark">SLOWPLAY<span>AT THE TABLE WITH CPC</span></div><h3>Better tools for a good game.</h3><p>Providing poker mats and chips for Cornell Poker Club events.</p>${pending('Approved logo asset pending')}</article><article class="sponsor-card partner-invite"><span class="card-number">YOUR NEXT CHAPTER WITH CPC</span><h3>Let’s build<br>something together.</h3><p>Help support student events, equipment, and a community of curious players.</p>${link('mailto:cornellpoker@gmail.com', 'Get in touch')}</article></div><p class="section-note">Past tournament partners include Jane Street and Susquehanna International Group (SIG).</p></section><section class="section sponsor-contact">${pill('LET’S TALK')}<h2>A place at the table.<br>A partner in the community.</h2><p>Interested in supporting Cornell Poker Club? Reach out to discuss events, equipment, and ways to connect with our members.</p><a class="email-link" href="mailto:cornellpoker@gmail.com">cornellpoker@gmail.com <span aria-hidden="true">↗</span></a></section>`;
+  return `<section class="section sponsors-page" aria-labelledby="page-title">
+    <h1 id="page-title">Sponsors</h1>
+    <ul class="sponsor-grid">
+      ${sponsorsList.map(({ name, logo, dark }) => `<li class="sponsor-card">
+        ${logo ? `<div class="sponsor-logo${dark ? ' sponsor-logo-dark' : ''}">
+          <img src="${asset('/assets/brands/' + logo)}" alt="">
+        </div>` : ''}
+        <span>${name}</span>
+      </li>`).join('')}
+    </ul>
+    <p class="sponsor-inquiry">Interested in partnering with CPC? ${link('mailto:' + club.email, 'Get in touch')}</p>
+  </section>`;
 }
 function notFound() {
   return `<section class="not-found">${pill('404 / OUT OF POSITION')}<h1 id="page-title">This seat is empty.</h1><p>We couldn’t find that page.</p>${link('/', 'Back to home', 'button')}</section>`;

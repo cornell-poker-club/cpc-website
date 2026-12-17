@@ -2,6 +2,7 @@
 export const club = {
   email: 'cornellpoker@gmail.com',
   instagram: 'https://www.instagram.com/cornellpoker/',
+  linkedin: 'https://www.linkedin.com/company/cornellpokerclub/',
   discord: 'https://discord.gg/frE8aquvk4',
   leaderboard: 'https://poker-club-tracker.vercel.app/',
   meeting: { day: null, time: null, location: null },
@@ -25,8 +26,24 @@ export const club = {
   historySource: 'https://www.cornellpoker.com/home-1-1',
 };
 export const artwork = Object.fromEntries(
-  ['home', 'events', 'education', 'play', 'about', 'sponsors'].map(page => [page, '/assets/artwork/' + page + '-hero.webp'])
+  ['home', 'events', 'education', 'play', 'about'].map(page => [page, '/assets/artwork/' + page + '-hero.webp'])
 );
+
+export const sponsorsList = [
+  { name: 'SLOWPLAY', logo: 'slowplay.webp', dark: true },
+  { name: 'Jane Street', logo: 'jane-street.svg' },
+  { name: 'Hudson River Trading (HRT)', logo: 'hrt.svg' },
+  { name: 'Susquehanna (SIG)', logo: 'susquehanna.svg', dark: true },
+  { name: 'Citadel', logo: 'citadel.svg' },
+  { name: 'Polymarket', logo: 'polymarket.webp' },
+  { name: 'Pure Poker', logo: 'pure-poker.svg', dark: true },
+];
+
+export const coreValues = [
+  ['Inclusivity', 'We give all Cornell students an equal opportunity to play and learn poker.'],
+  ['Community', 'We bring students together through poker so they can build lasting friendships.'],
+  ['Friendly Competition', 'We play in a spirit of friendly competition, where everyone can have fun and improve.'],
+];
 
 export const pageTitles = {
   home: 'Cornell Poker Club', events: 'Events | Cornell Poker Club',

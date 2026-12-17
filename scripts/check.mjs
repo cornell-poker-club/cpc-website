@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
 import vm from 'node:vm';
-import { artwork } from '../content.js';
+import { pageTitles } from '../content.js';
 const source = await readFile('app.js', 'utf8');
 const content = (await readFile('content.js', 'utf8')).replaceAll('export const ', 'const ');
 const rendering = source.slice(source.indexOf('const escape'), source.indexOf('const route ='));
 const routes = new Set(['/', '/events', '/education', '/play', '/about', '/sponsors']);
-for (const page of Object.keys(artwork)) {
+for (const page of Object.keys(pageTitles)) {
   const html = vm.runInNewContext(content + '\n' + rendering + '\n' + page + '()');
   assert.equal((html.match(/id="page-title"/g) || []).length, 1, page + ' has one title');
   assert.ok(!html.includes('undefined'), page + ' has no undefined content');
-  assert.ok(!html.includes('file pending'), page + ' has artwork');
+  assert.ok(!html.includes('file pending'), page + ' has no pending artwork');
   for (const [, href] of html.matchAll(/href="(\/[^"]*)"/g)) {
     assert.ok(routes.has(href.split('#')[0]), page + ': valid link ' + href);
   }
