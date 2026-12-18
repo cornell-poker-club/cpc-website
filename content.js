@@ -10,16 +10,19 @@ export const club = {
   // Add { title, date, location, registrationUrl, description } once registration is announced.
   nextTournament: null,
   results: [{
-    title: 'Jane Street Fall Freeroll',
-    season: '2024–25 season',
-    source: 'https://www.cornellpoker.com/events/season-recap-2024-2025',
-    players: ['Benjamin Li', 'Josh De Leeuw', 'James Cenawood'],
+    title: 'HRT Mystery Bounty',
+    season: '2026–27 season',
+    players: ['Jeff Lu', 'Almas Chang', 'Jamie Cao'],
+    payouts: ["$384", "$244", "$160"]
   }],
   board: [
     ['David Ma', 'President'],
-    ['Anson Choy', 'Vice President'],
+    ['Anson Choy / Will Del Sobral', 'Vice President'],
     ['Chris Tseng', 'Treasurer'],
-    ['Charles Huang', 'Director of Outreach'],
+    ['Charles Huang / Kyle Chun', 'Director of Outreach'],
+    ['Jon Li / Ron Lui / Kyle Chun', 'Director of Events'],
+    ['Ajay Bagaria / Akshay Joshi / Bryan Da Silva', 'Director of Education'],
+    ['Kyle Chun', 'Webmaster']
   ],
   campusGroups: 'https://cornell.campusgroups.com/cpc/home/',
   history: 'Cornell Poker Club was founded in January 2021. The club brings Cornell students together through poker tournaments, workshops, and social events.',
