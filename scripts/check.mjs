@@ -1,30 +1,41 @@
 import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
-import vm from 'node:vm';
-import { pageTitles } from '../content.js';
-const source = await readFile('app.js', 'utf8');
-const content = (await readFile('content.js', 'utf8')).replaceAll('export const ', 'const ');
-const rendering = source.slice(source.indexOf('const escape'), source.indexOf('const route ='));
-const routes = new Set(['/', '/events', '/education', '/play', '/about', '/sponsors']);
-for (const page of Object.keys(pageTitles)) {
-  const html = vm.runInNewContext(content + '\n' + rendering + '\n' + page + '()');
-  assert.equal((html.match(/id="page-title"/g) || []).length, 1, page + ' has one title');
-  assert.ok(!html.includes('undefined'), page + ' has no undefined content');
-  assert.ok(!html.includes('file pending'), page + ' has no pending artwork');
-  for (const [, href] of html.matchAll(/href="(\/[^"]*)"/g)) {
-    assert.ok(routes.has(href.split('#')[0]), page + ': valid link ' + href);
+import { join } from 'node:path';
+import { pages } from '../pages.js';
+
+const output = new Map();
+for (const route of Object.keys(pages)) {
+  output.set(route, await readFile(join('dist', route.slice(1), 'index.html'), 'utf8'));
+}
+
+for (const [route, html] of output) {
+  assert.equal((html.match(/<h1\b/g) ?? []).length, 1, `${route}: one page heading`);
+  assert.equal((html.match(/aria-current="page"/g) ?? []).length, 1, `${route}: active nav`);
+  assert.doesNotMatch(html, /\{\{\w+\}\}/, `${route}: resolved template markers`);
+
+  for (const [, href] of html.matchAll(/href="([/#][^"]*)"/g)) {
+    const [path, fragment] = href.split('#');
+    if (path.endsWith('.css') || path.startsWith('/assets/')) {
+      await stat('dist' + path);
+      continue;
+    }
+    const target = output.get(path || route);
+    assert.ok(target, `${route}: invalid link ${href}`);
+    if (fragment) assert.ok(target.includes(`id="${fragment}"`), `${route}: invalid ${href}`);
   }
-  for (const [, src] of html.matchAll(/src="(\/assets\/[^"]*)"/g)) {
+
+  for (const [, src] of html.matchAll(/src="(\/[^"]*)"/g)) {
     await stat('dist' + src);
   }
-  if (page === 'education') {
-    assert.equal((html.match(/<td\b/g) || []).length, 169, 'complete hand matrix');
-    assert.ok(html.includes('25 ÷ 125 = 20%'), 'pot odds example');
-    assert.ok(html.includes('role="tabpanel"'), 'accessible guide panels');
-  }
-  console.log('PASS ' + page + ': title, links, content, artwork');
+  assert.doesNotMatch(html, /assets\/artwork\//, `${route}: no illustrations`);
 }
-for (const file of ['index.html', 'styles.css', 'app.js', 'content.js']) {
-  assert.ok((await stat('dist/' + file)).size > 0, 'built ' + file);
-}
-console.log('PASS build output and all six page renderers');
+
+assert.match(output.get('/education'), /Guides coming soon/);
+assert.doesNotMatch(output.get('/education'), /Explore the guides|Practice &amp; resources/);
+assert.match(output.get('/play'), /What are the stakes\?/);
+assert.match(output.get('/play'), /Pot-Limit Omaha \(PLO\)/);
+assert.equal((output.get('/sponsors').match(/<li class="sponsor">/g) ?? []).length, 7);
+assert.match(output.get('/sponsors'), /Contact Us/);
+assert.match(await readFile('dist/404.html', 'utf8'), /This seat is empty/);
+
+console.log('Passed all six page checks, asset and link checks, and the 404 page check.');

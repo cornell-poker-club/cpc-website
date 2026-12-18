@@ -1,22 +1,54 @@
 import http from 'node:http';
-import { readFile, stat } from 'node:fs/promises';
-import path from 'node:path';
-const root = path.resolve(process.argv.includes('--dist') ? 'dist' : '.');
+import { readFile } from 'node:fs/promises';
+import { extname, join } from 'node:path';
+import { pages, renderPage } from '../pages.js';
+
+const built = process.argv.includes('--dist');
 const port = Number(process.env.PORT || 4173);
-const pages = new Set(['/', '/events', '/education', '/sponsors', '/about', '/play']);
-const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.json': 'application/json' };
+const types = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
+};
+
+function respond(req, res, status, body, type = 'text/plain; charset=utf-8') {
+  res.writeHead(status, {
+    'Content-Type': type,
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
+  });
+  res.end(req.method === 'HEAD' ? undefined : body);
+}
+
 http.createServer(async (req, res) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    res.setHeader('Allow', 'GET, HEAD');
+    respond(req, res, 405, 'Method not allowed');
+    return;
+  }
+
   try {
-    const url = new URL(req.url, 'http://localhost');
-    const pathname = decodeURIComponent(url.pathname);
-    if (!['GET', 'HEAD'].includes(req.method)) { res.writeHead(405, { Allow: 'GET, HEAD' }); res.end(); return; }
-    if (pathname.split('/').some(part => part.startsWith('.') || part === 'node_modules' || part === 'design-references')) { res.writeHead(404); res.end('Not found'); return; }
+    const pathname = new URL(req.url, 'http://localhost').pathname;
     const route = pathname.replace(/\/$/, '') || '/';
-    let filename = pages.has(route) ? path.join(root, 'index.html') : path.resolve(root, '.' + pathname);
-    if (!filename.startsWith(root + path.sep)) { res.writeHead(403); res.end(); return; }
-    if (!(await stat(filename)).isFile()) throw new Error('Not a file');
-    const data = await readFile(filename);
-    res.writeHead(200, { 'Content-Type': types[path.extname(filename)] || 'application/octet-stream', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
-    res.end(req.method === 'HEAD' ? undefined : data);
-  } catch { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Not found'); }
+    // Serve only the public routes and asset paths in either mode.
+    const asset = /^\/(?:app\.js|styles\.css|assets\/(?:brands\/)?[\w.-]+\.(?:svg|webp))$/.test(
+      pathname,
+    );
+    if (asset) {
+      const file = join(built ? 'dist' : '.', pathname.slice(1));
+      respond(req, res, 200, await readFile(file), types[extname(file)]);
+      return;
+    }
+
+    const found = Object.hasOwn(pages, route);
+    const html = built
+      ? await readFile(found ? join('dist', route.slice(1), 'index.html') : 'dist/404.html')
+      : renderPage(await readFile('index.html', 'utf8'), route);
+    respond(req, res, found ? 200 : 404, html, types['.html']);
+  } catch (error) {
+    if (error.code !== 'ENOENT') console.error(error);
+    respond(req, res, error.code === 'ENOENT' ? 404 : 500, 'Page unavailable');
+  }
 }).listen(port, '127.0.0.1', () => console.log(`CPC preview: http://localhost:${port}`));

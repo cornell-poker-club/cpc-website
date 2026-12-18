@@ -5,9 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "node scripts/serve.mjs",
-    "start": "node scripts/serve.mjs",
     "build": "node scripts/build.mjs",
-    "check": "node --check app.js && node --check content.js && node --check scripts/serve.mjs && node --check scripts/build.mjs && npm run build && node scripts/check.mjs",
-    "preview": "node scripts/preview.mjs"
+    "check": "node --check app.js && npm run build && node scripts/check.mjs",
+    "preview": "npm run build && node scripts/serve.mjs --dist"
   }
 }

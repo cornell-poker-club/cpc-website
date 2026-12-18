@@ -1,76 +1,58 @@
-# Cornell Poker Club
+# Cornell Poker Club website
 
-A responsive, dependency-free website with six pages: Home, Events, Education,
-Sponsors, About, and Join CPC. The leaderboard opens the existing CPC tracker.
+Six static pages for the club, plus a link to the CPC leaderboard. Node builds the
+site from HTML and JavaScript templates. No packages need to be installed.
 
-## Preview
+## Edit and preview
 
-Open `preview.html` directly in your browser. This generated, self-contained
-preview includes all six pages and artwork, and needs no server. Navigation uses
-a query parameter in this version. Rebuild it after edits with:
-
-```sh
-npm run preview
-```
-
-For the normal website with clean URLs:
+Use Node.js 22 or newer. Work on the `development` branch.
 
 ```sh
 npm run dev
 ```
 
-Visit http://localhost:4173. To use another port: `PORT=3000 npm run dev`.
-Some managed agent sessions block listening on local ports; the standalone
-preview avoids this requirement.
+Open [localhost:4173](http://localhost:4173). Save your edits and refresh the page.
+Restart the server after changing `pages.js` or `content.js`. To preview the actual build output instead, run `npm run preview`. Both
+commands use port 4173 by default. Set `PORT=3000` before the command to change it.
 
-## Build and check
+| File | What to edit |
+| --- | --- |
+| `content.js` | Club links, meeting details, tournament results, officers, sponsors, and FAQs |
+| `pages.js` | Page layouts and copy, plus the route list |
+| `index.html` | Shared header, navigation placement, and footer |
+| `styles.css` | Site colors, layout, and responsive styles |
+| `app.js` | Mobile menu behavior |
+| `assets/brands/` | Club and sponsor logos |
+| `scripts/` | Development server, static build, and checks |
 
-Requires a current Node.js installation; no package installation is needed.
+Education is a placeholder until the club publishes its guides. When an upcoming
+tournament is announced, set `club.nextTournament` in `content.js`. Home and
+Events use the same record. Set its `registrationUrl` to the club’s external
+registration form. Keep JS, HTML, and CSS lines around 100 characters where practical.
+
+## Build and deploy
 
 ```sh
 npm run check
-npm run build
-node scripts/serve.mjs --dist
 ```
 
-Deploy the contents of `dist/` to a static host. Each route has its own
-`index.html`, so no SPA rewrite is required. The site assumes deployment at the
-domain root.
+The check rebuilds `dist/` and validates page headings, links, assets, and key
+content. For a build alone, run `npm run build`. Vercel serves `dist/`, which
+contains a separate HTML file per route. Page content works without JavaScript.
 
-## Editing
+Push to `development` for a Vercel Preview. Review the build in
+[Vercel Deployments](https://vercel.com/team-me-ed88/cpc-website/deployments)
+or use the [development preview](https://cpc-website-git-development-team-me-ed88.vercel.app/).
+Vercel tracks `main` for production.
 
-- `content.js`: club links, pending club data, page titles, artwork paths.
-- `app.js`: page markup, navigation, accessible guide tabs, and the pot-odds quiz.
-- `styles.css`: shared desktop and mobile styles.
-- `assets/artwork/`: optimized WebP crops of the original PNG mockups. The originals remain in the parent project folder.
-- `assets/brands/`: CPC and sponsor logos.
-- `scripts/`: development server, static build, render checks, standalone preview.
-
-The checks render all six page templates, verify their headings and internal
-links, check artwork availability, and verify the 169-cell starting-hand matrix.
-They do not substitute for browser interaction or visual testing.
-
-## Staging and content
-
-Vercel uses the checked-in build settings. Connect this repo to Vercel and
-deploy the development branch as a Preview. Keep the live domain on the
-current site until the preview has been reviewed.
-
-Update `club.meeting` once the next semester’s schedule is set. Add the next
-event to `club.nextTournament` using the fields documented in `content.js`.
-Home links to that same event on Events. Add the approved HTTPS registration
-link to `registrationUrl` when the form is ready. The site sends visitors to
-that form and never collects registration data itself.
-
-The public CampusGroups listing supplies the board names. Confirm any changes
-for the upcoming semester. The fall freeroll recap supplies the published
-podium. Add official payouts and newer results once available. Other items to
-confirm are e-board applications and alumni placements.
-
+## Logo sources
 
 Sponsor artwork comes from [SLOWPLAY](https://www.slowplay.store/),
 [Jane Street](https://www.janestreet.com/), [Susquehanna](https://sig.com/),
-[Polymarket](https://polymarket.com/brand), and [Pure Poker](https://pure-poker.webflow.io/).
-The [Hudson River Trading](https://commons.wikimedia.org/wiki/File:Hudson_River_Trading_Logo.svg)
-and [Citadel](https://commons.wikimedia.org/wiki/File:Citadel_LLC_Logo.svg) files are
-copies of company artwork archived by Wikimedia Commons.
+[Polymarket](https://polymarket.com/brand), and
+[Pure Poker](https://pure-poker.webflow.io/). The [Hudson River Trading][hrt]
+and [Citadel][citadel] files are copies of company artwork archived by Wikimedia
+Commons.
+
+[hrt]: https://commons.wikimedia.org/wiki/File:Hudson_River_Trading_Logo.svg
+[citadel]: https://commons.wikimedia.org/wiki/File:Citadel_LLC_Logo.svg
