@@ -211,7 +211,7 @@ function about() {
       external(club.linkedin, 'LinkedIn', outline),
   )}
   <section class="section">
-    <h2>Our core values</h2>
+    <h2>Our Core Values</h2>
     <ul class="grid grid-three plain-list">${values}</ul>
     <p class="acknowledgment">The Cornell Poker Club acknowledges that poker is a game of
       skill that involves luck. We do not endorse any form of gambling.</p>
