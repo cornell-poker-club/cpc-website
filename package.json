@@ -1,0 +1,12 @@
+{
+  "name": "cpc-website",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "check": "node --check app.js && npm run build && node scripts/check.mjs",
+    "preview": "npm run build && node scripts/serve.mjs --dist"
+  }
+}
