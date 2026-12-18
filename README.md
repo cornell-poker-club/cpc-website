@@ -20,7 +20,7 @@ commands use port 4173 by default. Set `PORT=3000` before the command to change 
 | `content.js` | Club links, meeting details, tournament results, officers, sponsors, and FAQs |
 | `pages.js` | Page layouts and copy, plus the route list |
 | `index.html` | Shared header, navigation placement, and footer |
-| `styles.css` | Site colors, layout, and responsive styles |
+| `styles.css` | Site colors, page width, shared header and footer, and responsive styles |
 | `app.js` | Mobile menu behavior |
 | `assets/brands/` | Club and sponsor logos |
 | `scripts/` | Development server, static build, and checks |
@@ -29,6 +29,10 @@ Education is a placeholder until the club publishes its guides. When an upcoming
 tournament is announced, set `club.nextTournament` in `content.js`. Home and
 Events use the same record. Set its `registrationUrl` to the club’s external
 registration form. Keep JS, HTML, and CSS lines around 100 characters where practical.
+
+The header and footer use the full viewport width with side margins. Main content
+uses a narrower reading width. Short pages expand to meet the footer, which
+stays in normal page flow.
 
 ## Build and deploy
 

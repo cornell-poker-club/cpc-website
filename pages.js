@@ -49,7 +49,7 @@ function home() {
     link('/play', 'Join CPC', { className: button }) +
       link('/events', 'View events', { className: outline }),
   )}
-  <section class="section home-paths" aria-label="Find your next step">
+  <section class="section" aria-label="Find your next step">
     <div class="grid grid-four">
       <article class="card path-card">
         <h2>${headline}</h2>
@@ -121,11 +121,7 @@ function resultsCard({ title, season, players, payouts }) {
 }
 
 function events() {
-  return `${intro(
-    'Our events.',
-    'Meetings, tournaments, and results.',
-    link('#upcoming', 'What’s coming up', { className: button }),
-  )}
+  return `${intro('Our events.', 'Meetings, tournaments, and results.')}
   <section class="section" id="upcoming">
     <h2>Upcoming events</h2>
     <div class="grid grid-two">
@@ -209,21 +205,11 @@ function about() {
     `<li><strong>${escape(name)}</strong><span>${escape(role)}</span></li>`).join('');
 
   return `${intro(
-    'More than a game.',
-    'A community built around the table.',
-    link('/play', 'Find your seat', { className: button }) +
-      external(club.linkedin, 'Cornell Poker Club on LinkedIn', outline),
+    'About Us',
+    'A little more about our community.',
+    link('/play', 'Join CPC', { className: button }) +
+      external(club.linkedin, 'LinkedIn', outline),
   )}
-  <section class="section split-section">
-    <h2>A shared love of the game.</h2>
-    <div>
-      <p>Cornell Poker Club brings students together to learn poker, share ideas,
-        and enjoy the game. From weekly general body meetings to semesterly
-        tournaments, there’s room to grow and a reason to come back.</p>
-      <p>All skill levels are welcome. Whether you’re learning what beats a flush
-        or reviewing your latest tournament hand, the conversation starts here.</p>
-    </div>
-  </section>
   <section class="section">
     <h2>Our core values</h2>
     <ul class="grid grid-three plain-list">${values}</ul>
@@ -231,14 +217,8 @@ function about() {
       skill that involves luck. We do not endorse any form of gambling.</p>
   </section>
   <section class="section">
-    <h2>Our story</h2>
-    <p>${escape(club.history)}</p>
-    ${external(club.historySource, 'Read the club’s original About page')}
-  </section>
-  <section class="section">
-    <h2>Our e-board</h2>
+    <h2>Our E-Board</h2>
     <ul class="grid grid-four board-list plain-list">${board}</ul>
-    ${external(club.campusGroups, 'See the Cornell CampusGroups roster')}
   </section>
   <section class="section">
     <h2>Alumni Placements</h2>
@@ -248,7 +228,7 @@ function about() {
 
 function sponsorPage() {
   const logos = sponsors.map(({ name, logo, light }) => `<li class="sponsor">
-    <img class="${light ? 'sponsor-logo-light' : 'sponsor-logo'}"
+    <img ${light ? 'class="sponsor-logo-light"' : ''}
       src="/assets/brands/${escape(logo)}" alt="${escape(name)}">
   </li>`).join('');
 

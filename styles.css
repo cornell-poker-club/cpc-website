@@ -9,14 +9,23 @@
   --line: #dfbea5;
   --content-width: 76rem;
   --gutter: clamp(1rem, 4vw, 3rem);
+  --edge-gutter: clamp(1rem, 2.5vw, 2rem);
   font-family: ui-rounded, "Trebuchet MS", system-ui, sans-serif;
   color: var(--ink);
   background: var(--cream);
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; }
-main { min-height: 55vh; }
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+}
+
+/* Short pages fill the viewport; the footer stays in normal document flow. */
+main { flex: 1; }
 a { color: inherit; }
 button { font: inherit; }
 h1, h2, h3, p { margin: 0 0 1rem; }
@@ -51,7 +60,11 @@ ul, dl { margin: 0; }
   color: var(--cream);
 }
 
-.header-inner, .footer-top, .footer-bottom, .section {
+.header-inner, .footer-top, .footer-bottom {
+  margin-inline: var(--edge-gutter);
+}
+
+.section {
   width: min(100% - 2 * var(--gutter), var(--content-width));
   margin-inline: auto;
 }

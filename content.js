@@ -25,13 +25,9 @@ export const club = {
     ['Chris Tseng', 'Treasurer'],
     ['Charles Huang / Kyle Chun', 'Director of Outreach'],
     ['Jon Li / Ron Lui / Kyle Chun', 'Director of Events'],
-    ['Ajay Bagaria / Akshay Joshi / Bryan Da Silva', 'Director of Education'],
+    ['Ajay Bagaria / Bryan Da Silva / Akshay Joshi', 'Director of Education'],
     ['Kyle Chun', 'Webmaster']
   ],
-  campusGroups: 'https://cornell.campusgroups.com/cpc/home/',
-  history: 'Cornell Poker Club was founded in January 2021. ' +
-    'The club brings Cornell students together through poker tournaments, workshops, and social events.',
-  historySource: 'https://www.cornellpoker.com/home-1-1',
 };
 export const sponsors = [
   { name: 'SLOWPLAY', logo: 'slowplay.webp', light: true },
