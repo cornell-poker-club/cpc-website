@@ -205,7 +205,7 @@ function about() {
     `<li><strong>${escape(name)}</strong><span>${escape(role)}</span></li>`).join('');
 
   return `${intro(
-    'About Us',
+    'About us.',
     'A little more about our community.',
     link('/play', 'Join CPC', { className: button }) +
       external(club.linkedin, 'LinkedIn', outline),
@@ -247,7 +247,7 @@ export const pages = {
   '/events': { title: 'Events', label: 'Events', render: events },
   '/education': { title: 'Education', label: 'Education', render: education },
   '/sponsors': { title: 'Sponsors', label: 'Sponsors', render: sponsorPage },
-  '/about': { title: 'About Us', label: 'About', render: about },
+  '/about': { title: 'About us', label: 'About', render: about },
   '/play': { title: 'Join CPC', label: 'Join CPC', render: play },
 };
 
