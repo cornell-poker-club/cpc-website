@@ -178,7 +178,7 @@ thead { background: var(--night); color: var(--cream); }
 details { padding: .95rem 0; border-bottom: 1px solid var(--line); }
 summary { cursor: pointer; font-weight: 750; }
 details p { margin: .75rem 0 0; }
-.board-list { margin-block: 1rem; }
+.board-list { margin: 1rem 0 0; }
 .board-list span { display: block; margin-top: .25rem; color: var(--muted); }
 
 .simple-page { text-align: center; }

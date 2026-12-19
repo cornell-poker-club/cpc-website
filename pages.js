@@ -50,7 +50,7 @@ function home() {
       link('/events', 'View events', { className: outline }),
   )}
   <section class="section" aria-label="Find your next step">
-    <div class="grid grid-four">
+    <div class="grid grid-three">
       <article class="card path-card">
         <h2>${headline}</h2>
         <p>${details}</p>
@@ -65,11 +65,6 @@ function home() {
         <h2>Learn</h2>
         <p>Good poker rewarded. Let's study together!</p>
         ${link('/education', 'Explore education')}
-      </article>
-      <article class="card path-card">
-        <h2>Compete</h2>
-        <p>Wonder who's sharking? Check this leaderboard.</p>
-        ${external(club.leaderboard, 'View leaderboard')}
       </article>
     </div>
   </section>
@@ -219,10 +214,6 @@ function about() {
   <section class="section">
     <h2>Our E-Board</h2>
     <ul class="grid grid-four board-list plain-list">${board}</ul>
-  </section>
-  <section class="section">
-    <h2>Alumni Placements</h2>
-    <p class="status">Alumni details coming soon.</p>
   </section>`;
 }
 
@@ -267,7 +258,6 @@ function navigation(route) {
     return `<a href="${href}"${current}${action}>${label}</a>`;
   });
 
-  entries.splice(-1, 0, external(club.leaderboard, 'Leaderboard', 'nav-external'));
   return entries.join('\n        ');
 }
 

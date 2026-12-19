@@ -4,7 +4,6 @@ export const club = {
   instagram: 'https://www.instagram.com/cornellpoker/',
   linkedin: 'https://www.linkedin.com/company/cornellpokerclub/',
   discord: 'https://discord.gg/frE8aquvk4',
-  leaderboard: 'https://poker-club-tracker.vercel.app/',
   meeting: {
     schedule: 'Fridays @ 4:45–7 PM',
     location: 'Olin Hall 245',

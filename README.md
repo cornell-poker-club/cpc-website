@@ -1,7 +1,6 @@
 # Cornell Poker Club website
 
-Six static pages for the club, plus a link to the CPC leaderboard. Node builds the
-site from HTML and JavaScript templates. No packages need to be installed.
+Six static pages for the club. Node builds the site from HTML and JavaScript templates. No packages need to be installed.
 
 ## Edit and preview
 

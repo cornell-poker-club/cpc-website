@@ -28,8 +28,10 @@ for (const [route, html] of output) {
     await stat('dist' + src);
   }
   assert.doesNotMatch(html, /assets\/artwork\//, `${route}: no illustrations`);
+  assert.doesNotMatch(html, /leaderboard|poker-club-tracker/i, `${route}: no tracker links`);
 }
 
+assert.doesNotMatch(output.get('/about'), /Alumni Placements|Alumni details/i);
 assert.match(output.get('/education'), /Guides coming soon/);
 assert.doesNotMatch(output.get('/education'), /Explore the guides|Practice &amp; resources/);
 assert.match(output.get('/play'), /What are the stakes\?/);
