@@ -95,7 +95,7 @@ ul, dl { margin: 0; }
 .site-nav { flex-wrap: wrap; gap: clamp(.75rem, 2vw, 1.65rem); }
 .site-nav a, .footer-links a, .footer-brand { text-decoration: none; }
 .site-nav a:not(.button):hover, .footer-links a:hover { text-decoration: underline; }
-.site-nav a[aria-current="page"]:not(.button) {
+.site-nav a[aria-current]:not(.button) {
   text-decoration: underline .2rem var(--gold);
   text-underline-offset: .6rem;
 }
@@ -180,6 +180,20 @@ summary { cursor: pointer; font-weight: 750; }
 details p { margin: .75rem 0 0; }
 .board-list { margin: 1rem 0 0; }
 .board-list span { display: block; margin-top: .25rem; color: var(--muted); }
+
+/* Education: lesson text keeps a comfortable reading measure. */
+.lesson { border-top: 1px solid var(--line); }
+.section + .lesson { padding-top: clamp(2.1rem, 5vw, 3.5rem); }
+.lesson > * { max-width: 46rem; }
+.lesson h3 { margin-top: 2.5rem; }
+.lesson h4 { margin: 1.75rem 0 .5rem; font-size: 1.1rem; }
+.lesson ul, .lesson ol { margin-bottom: 1rem; padding-left: 1.5rem; line-height: 1.65; }
+.lesson ol { margin-top: 0; }
+.lesson li { margin-bottom: .4rem; }
+.lesson .card, .lesson .table-wrap { margin-bottom: 1rem; }
+.lesson-contents ol { margin: 0; padding-left: 1.5rem; }
+.lesson-contents li { padding: .35rem 0; }
+.lesson-contents a:hover { color: var(--red); }
 
 .simple-page { text-align: center; }
 .simple-page > p { color: var(--muted); }

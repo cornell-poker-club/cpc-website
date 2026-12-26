@@ -16,4 +16,4 @@ for (const route of Object.keys(pages)) {
 }
 
 await writeFile('dist/404.html', renderPage(shell, '/404'));
-console.log('Built six pages into dist/');
+console.log(`Built ${Object.keys(pages).length} pages into dist/`);

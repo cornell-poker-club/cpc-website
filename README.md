@@ -1,37 +1,65 @@
 # Cornell Poker Club website
 
-Six static pages for the club. Node builds the site from HTML and JavaScript templates. No packages need to be installed.
+A static website for the club. Node builds the site from HTML and JavaScript templates. No
+packages need to be installed.
 
 ## Edit and preview
 
-Use Node.js 22 or newer. Work on the `development` branch.
+Use Node.js 22 or newer. Work from the `main` branch.
 
 ```sh
 npm run dev
 ```
 
 Open [localhost:4173](http://localhost:4173). Save your edits and refresh the page.
-Restart the server after changing `pages.js` or `content.js`. To preview the actual build output instead, run `npm run preview`. Both
-commands use port 4173 by default. Set `PORT=3000` before the command to change it.
+Restart the server after changing `pages.js`, `content.js`, or `education.js`. To preview the
+actual build output instead, run `npm run preview`. Both commands use port 4173 by default.
+Set `PORT=3000` before the command to change it.
 
 | File | What to edit |
 | --- | --- |
-| `content.js` | Club links, meeting details, tournament results, officers, sponsors, and FAQs |
+| `content.js` | Club links, meeting details, tournaments, officers, sponsors, core values, and FAQs |
 | `pages.js` | Page layouts and copy, plus the route list |
+| `education.js` | Education guide list: titles, authors, URLs, and lessons |
+| `education/` | Lesson text, one folder per guide and one HTML file per lesson |
 | `index.html` | Shared header, navigation placement, and footer |
-| `styles.css` | Site colors, page width, shared header and footer, and responsive styles |
+| `styles.css` | All site styles, including colors, page width, and responsive layout |
 | `app.js` | Mobile menu behavior |
 | `assets/brands/` | Club and sponsor logos |
+| `assets/favicon.png` | Tab icon, exported from `assets/brands/cpc.webp` |
 | `scripts/` | Development server, static build, and checks |
 
-Education is a placeholder until the club publishes its guides. When an upcoming
-tournament is announced, set `club.nextTournament` in `content.js`. Home and
+The routes are `/`, `/events`, `/education`, `/sponsors`, `/about`, and `/play`,
+plus one per guide, such as `/education/nlhe-fundamentals`. Unknown addresses show the 404 page.
+
+When an upcoming tournament is announced, set `club.nextTournament` in `content.js`. Home and
 Events use the same record. Set its `registrationUrl` to the club’s external
-registration form. Keep JS, HTML, and CSS lines around 100 characters where practical.
+registration form. When e-board applications open, set `club.applications` to the
+application link. Keep JS, HTML, and CSS lines around 100 characters where practical.
 
 The header and footer use the full viewport width with side margins. Main content
 uses a narrower reading width. Short pages expand to meet the footer, which
 stays in normal page flow.
+
+## Education guides
+
+`/education` shows one box per guide, and each guide has its own page. Both are built from the
+`guides` list in `education.js`. Guide pages stay out of the top navigation.
+
+To edit a guide, open its folder, such as `education/nlhe-fundamentals/`. Each lesson is one HTML
+file; save it and refresh. Use `<h3>` for topics and `<h4>` for subtopics. The page adds each
+lesson title as an `<h2>`. Put each `<table>` inside `<div class="table-wrap">` so it can scroll on
+phones. In the NLHE guide, a jargon term is bold only where it first appears, and the jargon list
+is the last lesson.
+
+To add a guide:
+
+1. Add an entry to `guides` with its `title`, `author`, `url`, and `lessons`. Start the `url` with
+   `/education/`.
+2. Create the folder that matches the `url`, such as `education/my-guide/` for
+   `/education/my-guide`.
+3. Add one HTML file per lesson, named after the lesson's `id`. The `id` is also its link anchor.
+4. Restart the server and run `npm run check`.
 
 ## Build and deploy
 
@@ -39,14 +67,13 @@ stays in normal page flow.
 npm run check
 ```
 
-The check rebuilds `dist/` and validates page headings, links, assets, and key
-content. For a build alone, run `npm run build`. Vercel serves `dist/`, which
-contains a separate HTML file per route. Page content works without JavaScript.
+The check rebuilds `dist/` and validates page headings, internal links,
+assets, and key content. For a build alone, run `npm run build`. Vercel serves `dist/`, which
+contains a separate HTML file per route and a 404 page. Page content works without JavaScript.
 
-Push to `development` for a Vercel Preview. Review the build in
-[Vercel Deployments](https://vercel.com/team-me-ed88/cpc-website/deployments)
-or use the [development preview](https://cpc-website-git-development-team-me-ed88.vercel.app/).
-Vercel tracks `main` for production.
+Vercel tracks `main` for production, so run the check and review the site locally before
+pushing. Review the build in
+[Vercel Deployments](https://vercel.com/team-me-ed88/cpc-website/deployments).
 
 ## Logo sources
 

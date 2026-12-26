@@ -7,3 +7,4 @@ dist/
 library-read-*/
 generated_images/
 preview.html
+*.docx

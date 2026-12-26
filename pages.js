@@ -1,6 +1,7 @@
 import { club, sponsors, coreValues, faqs } from './content.js';
+import { guides, lessonBody } from './education.js';
 
-const escape = (value) => String(value).replace(/[&<>"']/g, (char) => ({
+export const escape = (value) => String(value).replace(/[&<>"']/g, (char) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[char]);
 
@@ -137,10 +138,36 @@ function events() {
 }
 
 function education() {
-  return `<section class="section simple-page">
-    <h1 id="page-title">Education</h1>
-    <p>Guides coming soon.</p>
+  const cards = guides.map(({ title, author, url }) => `<article class="card path-card">
+    <h2>${escape(title)}</h2>
+    <p>by ${escape(author)}</p>
+    ${link(url, 'Read the guide')}
+  </article>`).join('');
+
+  return `${intro('Education.', 'Various strategy guides authored by experienced players.')}
+  <section class="section" aria-label="Strategy guides">
+    <div class="grid grid-three">${cards}</div>
   </section>`;
+}
+
+function guidePage(guide) {
+  const contents = guide.lessons.map(({ id, title }) =>
+    `<li><a href="#${id}">${escape(title)}</a></li>`).join('');
+  const sections = guide.lessons.map(({ id, title }) => `<section class="section lesson" id="${id}">
+    <h2>${escape(title)}</h2>
+    ${lessonBody(guide, id)}
+  </section>`).join('');
+
+  return `${intro(
+    escape(guide.title),
+    `by ${escape(guide.author)}`,
+    link('/education', 'Back to Education', { className: outline }),
+  )}
+  <nav class="section lesson-contents" aria-labelledby="contents-title">
+    <h2 id="contents-title">Contents</h2>
+    <ol>${contents}</ol>
+  </nav>
+  ${sections}`;
 }
 
 function play() {
@@ -233,6 +260,7 @@ function sponsorPage() {
   </section>`;
 }
 
+// Pages with a label appear in the top navigation. Guides highlight their parent there instead.
 export const pages = {
   '/': { title: 'Cornell Poker Club', label: 'Home', render: home },
   '/events': { title: 'Events', label: 'Events', render: events },
@@ -240,6 +268,11 @@ export const pages = {
   '/sponsors': { title: 'Sponsors', label: 'Sponsors', render: sponsorPage },
   '/about': { title: 'About us', label: 'About', render: about },
   '/play': { title: 'Join CPC', label: 'Join CPC', render: play },
+  ...Object.fromEntries(guides.map((guide) => [guide.url, {
+    title: guide.title,
+    parent: '/education',
+    render: () => guidePage(guide),
+  }])),
 };
 
 const notFound = {
@@ -252,8 +285,11 @@ const notFound = {
 };
 
 function navigation(route) {
-  const entries = Object.entries(pages).map(([href, { label }]) => {
-    const current = href === route ? ' aria-current="page"' : '';
+  const parent = Object.hasOwn(pages, route) ? pages[route].parent : null;
+  const labeled = Object.entries(pages).filter(([, { label }]) => label);
+  const entries = labeled.map(([href, { label }]) => {
+    const state = href === route ? 'page' : href === parent && 'true';
+    const current = state ? ` aria-current="${state}"` : '';
     const action = href === '/play' ? ' class="button button-small"' : '';
     return `<a href="${href}"${current}${action}>${label}</a>`;
   });

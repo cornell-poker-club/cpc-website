@@ -11,6 +11,7 @@ const types = {
   '.js': 'text/javascript; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.webp': 'image/webp',
+  '.png': 'image/png',
 };
 
 function respond(req, res, status, body, type = 'text/plain; charset=utf-8') {
@@ -33,9 +34,8 @@ http.createServer(async (req, res) => {
     const pathname = new URL(req.url, 'http://localhost').pathname;
     const route = pathname.replace(/\/$/, '') || '/';
     // Serve only the public routes and asset paths in either mode.
-    const asset = /^\/(?:app\.js|styles\.css|assets\/(?:brands\/)?[\w.-]+\.(?:svg|webp))$/.test(
-      pathname,
-    );
+    const asset = pathname === '/app.js' || pathname === '/styles.css' ||
+      /^\/assets\/(?:brands\/)?[\w.-]+\.(?:svg|webp|png)$/.test(pathname);
     if (asset) {
       const file = join(built ? 'dist' : '.', pathname.slice(1));
       respond(req, res, 200, await readFile(file), types[extname(file)]);
