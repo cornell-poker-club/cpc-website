@@ -5,7 +5,7 @@ packages need to be installed.
 
 ## Edit and preview
 
-Use Node.js 22 or newer. Work from the `main` branch.
+Use Node.js 22 or newer. Pushing to `main` deploys to production.
 
 ```sh
 npm run dev
@@ -28,14 +28,16 @@ Set `PORT=3000` before the command to change it.
 | `assets/brands/` | Club and sponsor logos |
 | `assets/favicon.png` | Tab icon, exported from `assets/brands/cpc.webp` |
 | `scripts/` | Development server, static build, and checks |
+| `vercel.json` | Vercel build settings and security headers |
 
 The routes are `/`, `/events`, `/education`, `/sponsors`, `/about`, and `/play`,
 plus one per guide, such as `/education/nlhe-fundamentals`. Unknown addresses show the 404 page.
 
 When an upcoming tournament is announced, set `club.nextTournament` in `content.js`. Home and
-Events use the same record. Set its `registrationUrl` to the club’s external
-registration form. When e-board applications open, set `club.applications` to the
-application link. Keep JS, HTML, and CSS lines around 100 characters where practical.
+Events use the same record. Only `title` is needed; missing details show as TBA. Set its
+`registrationUrl` to the club’s external registration form. When e-board applications open, set
+`club.applications` to the application link. Use full `https://` links. Keep JS, HTML, and CSS
+lines around 100 characters where practical.
 
 The header and footer use the full viewport width with side margins. Main content
 uses a narrower reading width. Short pages expand to meet the footer, which
@@ -52,6 +54,9 @@ lesson title as an `<h2>`. Put each `<table>` inside `<div class="table-wrap">` 
 phones. In the NLHE guide, a jargon term is bold only where it first appears, and the jargon list
 is the last lesson.
 
+Put any images in `assets/` as SVG, WebP, or PNG files. The security policy in `vercel.json` blocks
+images from other sites, inline styles, and inline scripts.
+
 To add a guide:
 
 1. Add an entry to `guides` with its `title`, `author`, `url`, and `lessons`. Start the `url` with
@@ -67,12 +72,12 @@ To add a guide:
 npm run check
 ```
 
-The check rebuilds `dist/` and validates page headings, internal links,
-assets, and key content. For a build alone, run `npm run build`. Vercel serves `dist/`, which
+The check rebuilds `dist/`, validates headings, internal links, assets, and guides, then tests
+the local server. For a build alone, run `npm run build`. Vercel serves `dist/`, which
 contains a separate HTML file per route and a 404 page. Page content works without JavaScript.
 
-Vercel tracks `main` for production, so run the check and review the site locally before
-pushing. Review the build in
+Vercel deploys `main` to production and gives other branches a preview link. Run the check and
+review the site before merging or pushing to `main`. Review the build in
 [Vercel Deployments](https://vercel.com/team-me-ed88/cpc-website/deployments).
 
 ## Logo sources

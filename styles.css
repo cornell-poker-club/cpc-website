@@ -34,7 +34,7 @@ h1 { font-size: clamp(2.65rem, 7vw, 4.8rem); }
 h2 { font-size: clamp(1.65rem, 3vw, 2.35rem); }
 h3 { font-size: 1.45rem; }
 p { line-height: 1.65; }
-ul, dl { margin: 0; }
+ul, ol { margin: 0; }
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
 
 .sr-only, .skip-link:not(:focus) {
@@ -188,25 +188,25 @@ details p { margin: .75rem 0 0; }
 .lesson h3 { margin-top: 2.5rem; }
 .lesson h4 { margin: 1.75rem 0 .5rem; font-size: 1.1rem; }
 .lesson ul, .lesson ol { margin-bottom: 1rem; padding-left: 1.5rem; line-height: 1.65; }
-.lesson ol { margin-top: 0; }
 .lesson li { margin-bottom: .4rem; }
 .lesson .card, .lesson .table-wrap { margin-bottom: 1rem; }
-.lesson-contents ol { margin: 0; padding-left: 1.5rem; }
+.lesson-contents ol { padding-left: 1.5rem; }
 .lesson-contents li { padding: .35rem 0; }
 .lesson-contents a:hover { color: var(--red); }
 
 .simple-page { text-align: center; }
 .simple-page > p { color: var(--muted); }
 .sponsor-wall {
+  --logo-gap: clamp(.75rem, 2vw, 1.75rem);
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: clamp(.75rem, 2vw, 1.75rem);
+  gap: var(--logo-gap);
   margin: clamp(2rem, 5vw, 4rem) 0;
 }
 .sponsor {
   display: grid;
-  flex: 0 1 calc((100% - 3 * clamp(.75rem, 2vw, 1.75rem)) / 4);
+  flex: 0 1 calc((100% - 3 * var(--logo-gap)) / 4);
   min-height: clamp(3.6rem, 8vw, 6.5rem);
   padding: .45rem;
   place-items: center;
@@ -244,6 +244,6 @@ details p { margin: .75rem 0 0; }
 @media (max-width: 650px) {
   .brand img { width: 36px; height: 36px; }
   .grid-two, .grid-three, .split-section { grid-template-columns: 1fr; }
-  .sponsor { flex-basis: calc((100% - clamp(.75rem, 2vw, 1.75rem)) / 2); }
+  .sponsor { flex-basis: calc((100% - var(--logo-gap)) / 2); }
   .sponsor img { height: 2.8rem; }
 }

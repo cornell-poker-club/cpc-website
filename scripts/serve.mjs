@@ -5,6 +5,9 @@ import { pages, renderPage } from '../pages.js';
 
 const built = process.argv.includes('--dist');
 const port = Number(process.env.PORT || 4173);
+// Send the same headers as production.
+const { headers: [{ headers }] } = JSON.parse(await readFile('vercel.json', 'utf8'));
+const siteHeaders = Object.fromEntries(headers.map(({ key, value }) => [key, value]));
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -16,14 +19,14 @@ const types = {
 
 function respond(req, res, status, body, type = 'text/plain; charset=utf-8') {
   res.writeHead(status, {
+    ...siteHeaders,
     'Content-Type': type,
     'Cache-Control': 'no-store',
-    'X-Content-Type-Options': 'nosniff',
   });
   res.end(req.method === 'HEAD' ? undefined : body);
 }
 
-http.createServer(async (req, res) => {
+const server = http.createServer(async (req, res) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.setHeader('Allow', 'GET, HEAD');
     respond(req, res, 405, 'Method not allowed');
@@ -31,11 +34,11 @@ http.createServer(async (req, res) => {
   }
 
   try {
-    const pathname = new URL(req.url, 'http://localhost').pathname;
+    const pathname = req.url.split('?')[0];
     const route = pathname.replace(/\/$/, '') || '/';
     // Serve only the public routes and asset paths in either mode.
     const asset = pathname === '/app.js' || pathname === '/styles.css' ||
-      /^\/assets\/(?:brands\/)?[\w.-]+\.(?:svg|webp|png)$/.test(pathname);
+      /^\/assets\/(?:[\w-]+\/)*[\w.-]+\.(?:svg|webp|png)$/.test(pathname);
     if (asset) {
       const file = join(built ? 'dist' : '.', pathname.slice(1));
       respond(req, res, 200, await readFile(file), types[extname(file)]);
@@ -51,4 +54,5 @@ http.createServer(async (req, res) => {
     if (error.code !== 'ENOENT') console.error(error);
     respond(req, res, error.code === 'ENOENT' ? 404 : 500, 'Page unavailable');
   }
-}).listen(port, '127.0.0.1', () => console.log(`CPC preview: http://localhost:${port}`));
+}).listen(port, '127.0.0.1', () =>
+  console.log(`CPC preview: http://localhost:${server.address().port}`));

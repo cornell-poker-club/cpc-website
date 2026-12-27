@@ -10,7 +10,7 @@ export const club = {
     stakes: '0NL to 500NL',
   },
   applications: null,
-  // Add { title, date, location, registrationUrl, description } once registration is announced.
+  // Set to { title, date, location, registrationUrl, description }. Only title is required.
   nextTournament: null,
   results: [{
     title: 'HRT Mystery Bounty',
@@ -28,6 +28,7 @@ export const club = {
     ['Kyle Chun', 'Webmaster']
   ],
 };
+
 export const sponsors = [
   { name: 'SLOWPLAY', logo: 'slowplay.webp', light: true },
   { name: 'Jane Street', logo: 'jane-street.svg' },
