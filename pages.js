@@ -5,10 +5,9 @@ export const escape = (value) => String(value).replace(/[&<>"']/g, (char) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[char]);
 
-const button = 'button';
-const outline = 'button button-outline';
-
-function link(href, label, { className = 'text-link', external = false } = {}) {
+// Web links open in a new tab; site and email links do not.
+function link(href, label, className = 'text-link') {
+  const external = href.startsWith('http');
   const target = external ? ' target="_blank" rel="noopener noreferrer"' : '';
   return `<a class="${className}" href="${escape(href)}"${target}>
     <span class="link-label">${escape(label)}</span>
@@ -17,13 +16,10 @@ function link(href, label, { className = 'text-link', external = false } = {}) {
   </a>`;
 }
 
-const external = (href, label, className) =>
-  link(href, label, { className, external: true });
-
 function intro(title, description, actions = '') {
   return `<section class="intro">
     <div class="section">
-      <h1 id="page-title">${title}</h1>
+      <h1>${title}</h1>
       <p>${description}</p>
       ${actions ? `<div class="actions">${actions}</div>` : ''}
     </div>
@@ -39,16 +35,19 @@ function meetingDetails() {
   </dl>`;
 }
 
+const eventMeta = (event) =>
+  `${escape(event?.date || 'Date TBA')} · ${escape(event?.location || 'Location TBA')}`;
+
 function home() {
   const event = club.nextTournament;
-  const headline = event ? escape(event.title) : 'Upcoming Events';
-  const details = event ? `${escape(event.date)} · ${escape(event.location)}` : 'TBD';
+  const headline = escape(event?.title || 'Upcoming Events');
+  const details = event ? eventMeta(event) : 'TBD';
 
   return `${intro(
     'Welcome to Cornell Poker!',
     'Good things happen to good players.',
-    link('/play', 'Join CPC', { className: button }) +
-      link('/events', 'View events', { className: outline }),
+    link('/play', 'Join CPC', 'button') +
+      link('/events', 'View events', 'button button-outline'),
   )}
   <section class="section" aria-label="Find your next step">
     <div class="grid grid-three">
@@ -82,15 +81,14 @@ function home() {
 function tournamentCard() {
   const event = club.nextTournament;
   const registration = event?.registrationUrl
-    ? external(event.registrationUrl, 'Register for the tournament', button)
+    ? link(event.registrationUrl, 'Register for the tournament', 'button')
     : '<p class="status">Registration not yet announced</p>';
 
   return `<article class="card" id="next-tournament">
     <p class="eyebrow">Tournament</p>
     <h3>${escape(event?.title || 'Next tournament')}</h3>
     <p>${escape(event?.description || 'Dates, format, and registration information TBD.')}</p>
-    <p class="event-meta">${escape(event?.date || 'Date TBA')}
-      · ${escape(event?.location || 'Location TBA')}</p>
+    <p class="event-meta">${eventMeta(event)}</p>
     ${registration}
   </article>`;
 }
@@ -118,7 +116,7 @@ function resultsCard({ title, season, players, payouts }) {
 
 function events() {
   return `${intro('Our events.', 'Meetings, tournaments, and results.')}
-  <section class="section" id="upcoming">
+  <section class="section">
     <h2>Upcoming events</h2>
     <div class="grid grid-two">
       ${tournamentCard()}
@@ -127,7 +125,7 @@ function events() {
         <h3>General Body Meetings</h3>
         <p>Our weekly meetup to play poker, develop skills, and meet fellow members.</p>
         ${meetingDetails()}
-        ${external(club.discord, 'Check Discord for updates')}
+        ${link(club.discord, 'Check Discord for updates')}
       </article>
     </div>
   </section>
@@ -161,7 +159,7 @@ function guidePage(guide) {
   return `${intro(
     escape(guide.title),
     `by ${escape(guide.author)}`,
-    link('/education', 'Back to Education', { className: outline }),
+    link('/education', 'Back to Education', 'button button-outline'),
   )}
   <nav class="section lesson-contents" aria-labelledby="contents-title">
     <h2 id="contents-title">Contents</h2>
@@ -172,7 +170,7 @@ function guidePage(guide) {
 
 function play() {
   const applications = club.applications
-    ? external(club.applications, 'Apply to the e-board')
+    ? link(club.applications, 'Apply to the e-board')
     : '<p class="status">Application dates &amp; link TBA</p>';
 
   const questions = faqs.map(([question, answer]) => `<details>
@@ -183,17 +181,17 @@ function play() {
   return `${intro(
     'Come play with us!',
     'Join Cornell Poker Club to play, learn, and meet our friendly community.',
-    external(club.discord, 'Join our Discord', button) +
-      external(club.instagram, 'Follow Instagram', outline),
+    link(club.discord, 'Join our Discord', 'button') +
+      link(club.instagram, 'Follow Instagram', 'button button-outline'),
   )}
-  <section class="section">
+  <div class="section">
     <div class="grid grid-three">
       <article class="card">
         <h2>Join the community</h2>
         <p>Catch club announcements, talk about hands, and find the next home game.</p>
         <div class="stack">
-          ${external(club.discord, 'Open Discord')}
-          ${external(club.instagram, 'Find us on Instagram')}
+          ${link(club.discord, 'Open Discord')}
+          ${link(club.instagram, 'Find us on Instagram')}
         </div>
       </article>
       <article class="card">
@@ -209,7 +207,7 @@ function play() {
         ${applications}
       </article>
     </div>
-  </section>
+  </div>
   <section class="section" aria-labelledby="faq-title">
     <h2 id="faq-title">FAQs</h2>
     ${questions}
@@ -229,8 +227,8 @@ function about() {
   return `${intro(
     'About us.',
     'A little more about our community.',
-    link('/play', 'Join CPC', { className: button }) +
-      external(club.linkedin, 'LinkedIn', outline),
+    link('/play', 'Join CPC', 'button') +
+      link(club.linkedin, 'LinkedIn', 'button button-outline'),
   )}
   <section class="section">
     <h2>Our Core Values</h2>
@@ -250,8 +248,8 @@ function sponsorPage() {
       src="/assets/brands/${escape(logo)}" alt="${escape(name)}">
   </li>`).join('');
 
-  return `<section class="section simple-page sponsors-page">
-    <h1 id="page-title">Sponsors</h1>
+  return `<section class="section simple-page">
+    <h1>Sponsors</h1>
     <p>Thank you to the organizations that support Cornell Poker Club.</p>
     <ul class="sponsor-wall plain-list">${logos}</ul>
     <p class="sponsor-inquiry">Interested in partnering with CPC?
@@ -278,9 +276,9 @@ export const pages = {
 const notFound = {
   title: 'Page not found',
   render: () => `<section class="section simple-page">
-    <h1 id="page-title">This seat is empty.</h1>
+    <h1>This seat is empty.</h1>
     <p>We couldn’t find that page.</p>
-    <p>${link('/', 'Back to home', { className: button })}</p>
+    <p>${link('/', 'Back to home', 'button')}</p>
   </section>`,
 };
 
