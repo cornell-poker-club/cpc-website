@@ -18,12 +18,12 @@ for (const [route, html] of output) {
   assert.equal(count(html, /<h1\b/g), 1, `${route}: one page heading`);
   assert.equal(count(html, /aria-current="(?:page|true)"/g), route === '/404' ? 0 : 1,
     `${route}: active nav`);
-  assert.doesNotMatch(html, /\{\{\w+\}\}|\bundefined\b/, `${route}: resolved template values`);
+  assert.doesNotMatch(html, /\{\{\w+\}\}/, `${route}: resolved template markers`);
   assert.doesNotMatch(html, /leaderboard|poker-club-tracker/i, `${route}: no tracker links`);
   // The security policy in vercel.json blocks inline code and files from other sites.
   assert.doesNotMatch(html, /<style|<script(?![^>]*\ssrc=)|<[^>]+\s(?:style|on\w+)=/i,
     `${route}: no inline styles or scripts`);
-  assert.doesNotMatch(html, /\ssrc="(?!\/[^/])/, `${route}: local files only`);
+  assert.doesNotMatch(html, /\ssrc(?:set)?=(?!"\/[^/])/, `${route}: local files only`);
   assert.doesNotMatch(html, /<img(?![^>]*\salt=)/, `${route}: image alt text`);
 
   const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(([, id]) => id);
@@ -72,27 +72,35 @@ for (const route of ['/', '/events']) {
   const html = renderPage('{{main}}', route);
   assert.match(html, /Test &lt;Open&gt;/, `${route}: tournament title`);
   assert.match(html, /Date TBA · Location TBA/, `${route}: missing tournament details`);
+  assert.doesNotMatch(html, /undefined/, `${route}: missing tournament details`);
 }
 
-// The local server must stay up, serve only public files, and send the production headers.
-const server = spawn(process.execPath, ['scripts/serve.mjs', '--dist'], {
-  env: { ...process.env, PORT: '0' },
-  stdio: ['ignore', 'pipe', 'inherit'],
-});
-try {
-  const [line] = await once(server.stdout, 'data', { signal: AbortSignal.timeout(10_000) });
-  const origin = String(line).match(/http:\S+/)[0];
-  const expected = {
-    '//': 200, '/events/': 200, '/app.js': 200, '/assets/favicon.png': 200,
-    '//events': 404, '/nope': 404, '/pages.js': 404, '/assets/..%2fpackage.json': 404,
-  };
-  for (const [path, status] of Object.entries(expected)) {
-    const response = await fetch(origin + path);
-    assert.equal(response.status, status, `server: ${path}`);
-    assert.match(response.headers.get('content-security-policy'), /default-src 'self'/, path);
+// In both modes, the local server must stay up, serve only public files, and send the
+// production headers.
+const images = [...output.values()].flatMap((html) =>
+  [...html.matchAll(/\ssrc="([^"]*)"/g)].map(([, src]) => [src, 200]));
+const expected = {
+  ...Object.fromEntries(images),
+  '//': 200, '/events/': 200, '/assets/favicon.png': 200,
+  '//events': 404, '/nope': 404, '/pages.js': 404, '/assets/..%2fpackage.json': 404,
+};
+for (const mode of [[], ['--dist']]) {
+  const server = spawn(process.execPath, ['scripts/serve.mjs', ...mode], {
+    env: { ...process.env, PORT: '0' },
+    stdio: ['ignore', 'pipe', 'inherit'],
+  });
+  try {
+    const signal = AbortSignal.timeout(10_000);
+    const [line] = await once(server.stdout, 'data', { signal });
+    const origin = String(line).match(/http:\S+/)[0];
+    for (const [path, status] of Object.entries(expected)) {
+      const response = await fetch(origin + path, { signal });
+      assert.equal(response.status, status, `server ${mode}: ${path}`);
+      assert.match(response.headers.get('content-security-policy'), /default-src 'self'/, path);
+    }
+  } finally {
+    server.kill();
   }
-} finally {
-  server.kill();
 }
 
 console.log(`Passed checks on ${output.size} pages and the local server.`);

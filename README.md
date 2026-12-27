@@ -35,8 +35,9 @@ plus one per guide, such as `/education/nlhe-fundamentals`. Unknown addresses sh
 
 When an upcoming tournament is announced, set `club.nextTournament` in `content.js`. Home and
 Events use the same record. Only `title` is needed; missing details show as TBA. Set its
-`registrationUrl` to the club’s external registration form. When e-board applications open, set `club.applications` to the
-application link. Keep JS, HTML, and CSS lines around 100 characters where practical.
+`registrationUrl` to the club’s external registration form. When e-board applications open, set
+`club.applications` to the application link. Use full `https://` links. Keep JS, HTML, and CSS
+lines around 100 characters where practical.
 
 The header and footer use the full viewport width with side margins. Main content
 uses a narrower reading width. Short pages expand to meet the footer, which
@@ -50,9 +51,11 @@ stays in normal page flow.
 To edit a guide, open its folder, such as `education/nlhe-fundamentals/`. Each lesson is one HTML
 file; save it and refresh. Use `<h3>` for topics and `<h4>` for subtopics. The page adds each
 lesson title as an `<h2>`. Put each `<table>` inside `<div class="table-wrap">` so it can scroll on
-phones. Inline styles, inline scripts, and images from other sites are blocked by the security
-policy in `vercel.json`. In the NLHE guide, a jargon term is bold only where it first appears, and the jargon list
+phones. In the NLHE guide, a jargon term is bold only where it first appears, and the jargon list
 is the last lesson.
+
+Put any images in `assets/` as SVG, WebP, or PNG files. The security policy in `vercel.json` blocks
+images from other sites, inline styles, and inline scripts.
 
 To add a guide:
 

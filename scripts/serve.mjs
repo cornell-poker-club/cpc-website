@@ -38,7 +38,7 @@ const server = http.createServer(async (req, res) => {
     const route = pathname.replace(/\/$/, '') || '/';
     // Serve only the public routes and asset paths in either mode.
     const asset = pathname === '/app.js' || pathname === '/styles.css' ||
-      /^\/assets\/(?:brands\/)?[\w.-]+\.(?:svg|webp|png)$/.test(pathname);
+      /^\/assets\/(?:[\w-]+\/)*[\w.-]+\.(?:svg|webp|png)$/.test(pathname);
     if (asset) {
       const file = join(built ? 'dist' : '.', pathname.slice(1));
       respond(req, res, 200, await readFile(file), types[extname(file)]);
