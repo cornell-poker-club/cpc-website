@@ -264,7 +264,7 @@ export const pages = {
   '/events': { title: 'Events', label: 'Events', render: events },
   '/education': { title: 'Education', label: 'Education', render: education },
   '/sponsors': { title: 'Sponsors', label: 'Sponsors', render: sponsorPage },
-  '/about': { title: 'About us', label: 'About', render: about },
+  '/about': { title: 'About', label: 'About', render: about },
   '/play': { title: 'Join CPC', label: 'Join CPC', render: play },
   ...Object.fromEntries(guides.map((guide) => [guide.url, {
     title: guide.title,
