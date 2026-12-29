@@ -173,6 +173,7 @@ ul, ol { margin: 0; }
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; text-align: left; }
 th, td { padding: .75rem; border-bottom: 1px solid var(--line); }
+th[scope="row"] { width: 5rem; }
 thead { background: var(--night); color: var(--cream); }
 
 details { padding: .95rem 0; border-bottom: 1px solid var(--line); }

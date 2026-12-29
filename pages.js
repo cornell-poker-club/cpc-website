@@ -27,11 +27,10 @@ function intro(title, description, actions = '') {
 }
 
 function meetingDetails() {
-  const { schedule, location, stakes } = club.meeting;
+  const { schedule, location } = club.meeting;
   return `<dl class="meeting-details">
     <div><dt>When</dt><dd>${escape(schedule)}</dd></div>
     <div><dt>Where</dt><dd>${escape(location)}</dd></div>
-    <div><dt>Stakes</dt><dd>${escape(stakes)}</dd></div>
   </dl>`;
 }
 
@@ -93,11 +92,10 @@ function tournamentCard() {
   </article>`;
 }
 
-function resultsCard({ title, season, players, payouts }) {
+function resultsCard({ title, season, players }) {
   const rows = players.map((name, i) => `<tr>
     <th scope="row">${i + 1}</th>
     <td>${escape(name)}</td>
-    <td>${escape(payouts?.[i] ?? '—')}</td>
   </tr>`).join('');
 
   return `<article class="card">
@@ -106,8 +104,7 @@ function resultsCard({ title, season, players, payouts }) {
     <div class="table-wrap">
       <table>
         <caption class="sr-only">${escape(title)} results</caption>
-        <thead><tr><th scope="col">Place</th><th scope="col">Player</th>
-          <th scope="col">Payout</th></tr></thead>
+        <thead><tr><th scope="col">Place</th><th scope="col">Player</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
     </div>
