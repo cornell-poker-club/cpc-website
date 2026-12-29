@@ -128,7 +128,7 @@ function events() {
   </section>
   <section class="section">
     <h2>Previous event results</h2>
-    ${club.results.map(resultsCard).join('')}
+    <div class="grid results">${club.results.map(resultsCard).join('')}</div>
   </section>`;
 }
 
