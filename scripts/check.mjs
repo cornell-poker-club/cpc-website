@@ -42,6 +42,11 @@ for (const [route, html] of output) {
   for (const [, src] of html.matchAll(/\ssrc="([^"]*)"/g)) await stat('dist' + src);
 }
 
+for (const route of ['/events', '/play']) {
+  assert.doesNotMatch(output.get(route), /payout|\bstakes?\b|\$\d|\d+NL\b/i,
+    `${route}: no payouts or stakes`);
+}
+
 const education = output.get('/education');
 assert.equal(count(education, /<article class="card/g), guides.length, 'guide cards');
 for (const { title, author, url, lessons } of guides) {

@@ -7,7 +7,6 @@ export const club = {
   meeting: {
     schedule: 'Fridays @ 4:45–7 PM',
     location: 'Olin Hall 245',
-    stakes: '0NL to 500NL',
   },
   applications: null,
   // Set to { title, date, location, registrationUrl, description }. Only title is required.
@@ -16,7 +15,6 @@ export const club = {
     title: 'HRT Mystery Bounty',
     season: '2026–27 season',
     players: ['Jeff Lu', 'Almas Chang', 'Jamie Cao'],
-    payouts: ['$384', '$244', '$160'],
   }],
   board: [
     ['David Ma', 'President'],
@@ -52,10 +50,6 @@ export const faqs = [
   [
     'Do I need to know how to play?',
     'No. All skill levels are welcome, and members can help you learn the rules at a meeting.',
-  ],
-  [
-    'What are the stakes?',
-    'G-Body: 0NL to 500NL. Home games: 50NL to 200NL. Online games: 50NL to 500NL.',
   ],
   [
     'Do you play other poker variants?',
