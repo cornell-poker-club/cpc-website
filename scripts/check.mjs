@@ -60,23 +60,24 @@ await assert.rejects(stat('dist/wireframe'), {code: 'ENOENT'});
 await assert.rejects(stat('dist/app.js'), {code: 'ENOENT'});
 
 const education = output.get('/education');
-assert.equal(count(education, /class="chapter-list"/g), guides.length);
+assert.match(education, /Various strategy guides authored by experienced players\./);
+assert.equal(count(education, /class="chapter-list"/g), guides.filter(g => !g.standalone).length);
 for (const guide of guides) {
   assert.ok(education.includes(escape(guide.title)));
   assert.ok(education.includes('by ' + escape(guide.author)));
   for (const [index, lesson] of guide.lessons.entries()) {
-    const path = guide.url + '/' + lesson.id;
+    const path = guide.standalone ? guide.url : guide.url + '/' + lesson.id;
     const html = output.get(path);
     assert.ok(html, `${path}: built chapter`);
     assert.ok(education.includes(`href="${path}"`), `${path}: index link`);
-    assert.ok(education.includes(`id="${lesson.id}"`), 'legacy chapter anchor');
+    if (!guide.standalone) assert.ok(education.includes(`id="${lesson.id}"`), 'legacy chapter anchor');
     assert.ok(html.includes(`<h1>${escape(lesson.title)}</h1>`));
     assert.ok(html.includes('by ' + escape(guide.author)));
     assert.match(html, /<a href="\/education" aria-current="true">/);
-    assert.match(html, /<a class="link" href="\/education">All chapters<\/a>/);
+    assert.match(html, /<a class="link" href="\/education">(?:All chapters|Back to Education)<\/a>/);
     assert.equal(count(html, /class="lesson"/g), 1, 'one chapter per page');
     const body = lessonBody(guide, lesson.id).replace(/<(\/?)[hH]([34])>/g, (_, slash, level) => `<${slash}h${Number(level)-1}>`);
-    assert.ok(html.includes(body), `${path}: original text preserved`);
+    assert.ok(html.includes(body), `${path}: source text matches`);
     for (const offset of [-1, 1]) {
       const other = guide.lessons[index + offset];
       if (other) assert.ok(html.includes(`href="${guide.url}/${other.id}"`), 'adjacent chapter link');
@@ -86,6 +87,22 @@ for (const guide of guides) {
 }
 const nlhe = guides.find(({ url }) => url === '/education/nlhe-fundamentals');
 assert.equal(nlhe.lessons.length, 6);
+const quickstart = output.get('/education/quickstart');
+const core = output.get('/education/nlhe-fundamentals/fundamentals');
+for (const topic of ['How a hand works', 'Hand rankings', 'Card notation']) {
+  assert.ok(quickstart.includes(topic), 'basic rules retained in quickstart');
+  assert.ok(!core.includes(topic), 'basic rules excluded from core strategy');
+}
+for (const topic of ['Thinking in ranges', 'Equity, EV and pot odds', 'Equity realization',
+  'Balance and range protection', 'Implied odds', 'Draws and outs', 'The rule of 4 and 2']) {
+  assert.ok(core.includes(topic), `core concept retained: ${topic}`);
+}
+assert.match(core, /href="\/education\/quickstart"/);
+assert.ok(lessonBody(nlhe, 'fundamentals').replace(/<[^>]+>/g,' ').trim().split(/\s+/).length < 1400, 'short core chapter');
+assert.equal(count(home, /href="https:\/\/discord\.gg\/frE8aquvk4"/g), 1, 'one Discord link on Home');
+assert.equal(count(home, /Where are announcements\?/g), 0, 'announcement FAQ removed');
+assert.match(home, /Catch club announcements/);
+assert.match(home, /Come play, learn the rules, or just meet the club/);
 assert.equal(nlhe.author, 'Kyle Chun');
 assert.equal(nlhe.lessons.at(-1).id, 'jargon', 'NLHE guide: glossary is last');
 for (const html of output.values()) {

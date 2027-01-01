@@ -34,3 +34,13 @@ legacy guide redirect, single Join CPC action, noindex wireframe and production
 separation passed the full build and routing checks. Chrome passed 40 viewport
 checks at 1440, 768, 390 and 320 pixels before the final index alignment refinement;
 full build checks passed again afterward. No publication.
+
+## January 1 editorial follow-up
+
+The original guide was edited with Kyle’s approval: the basic rules and notation now live
+in a separate quickstart, Core Concepts is approximately six minutes, and the street-specific
+guidance and numerical worked examples remain. The original four homepage route anchors,
+photo wireframes and membership actions are preserved. Build/routing checks passed on 12
+rendered pages; 44 live Chrome viewport checks passed at 1440, 768, 390 and 320 pixels.
+Desktop and mobile screenshots were reviewed; the final quickstart wording correction passed
+the build checks. No push or deployment.

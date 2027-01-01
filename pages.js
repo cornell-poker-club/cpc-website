@@ -49,41 +49,44 @@ function home(photos) {
   const { schedule, location } = club.meeting;
   const when = escape(schedule).replace(' @ ', '</span> <span>@ ');
   const applications = club.applications
-    ? `<p>${link(club.applications, 'Apply to the e-board')}</p>`
-    : '<p class="note">Application dates &amp; link TBA</p>';
+    ? `<p>${link(club.applications, 'Apply to the 2027–2028 e-board')}</p>`
+    : '<p class="note">Application dates &amp; link TBA (2027–2028)</p>';
   const questions = faqs.map(([q, a]) => `<details><summary>${escape(q)}</summary><p>${escape(a)}</p></details>`).join('');
   return `<div class="wrap opening${photos.home ? ' with-photo' : ''}">
     <h1>Welcome to Cornell Poker!</h1>
     <div class="invite"><p class="standfirst">Good things happen to good players.</p>
-      <p>Weekly general body meetings and several tournaments per semester. A place to learn, challenge yourself critically, and meet new people.</p>
+      <p>A place to learn, challenge yourself critically, and meet new people. We host several tournaments per semester.</p>
     </div>
-    <section class="notice" id="events" aria-labelledby="gb"><h2 id="gb">General Body Meetings</h2><p class="note">Every week · All levels</p>
+    <section class="notice" id="events" aria-labelledby="gb"><h2 id="gb">General Body Meetings</h2><p class="note">All skill levels welcome</p>
       <p class="when"><span>${when}</span></p><p class="place">${escape(location)}</p>
-      <p class="about">Our weekly meetup to play poker, develop skills, and meet fellow members. Come play, learn the rules, or just meet the club.</p>
-      <p>${link(club.discord, 'Check Discord for updates')}</p></section>
+      <p>Come play, learn the rules, or just meet the club.</p></section>
     ${photos.home ? figure(photos.home, 'lead-photo') : ''}
   </div>
   <section class="wrap" aria-labelledby="up"><h2 id="up" class="ruled">Upcoming events</h2>${tournament()}</section>
   ${gallery(photos.events, 'Event photographs')}
   <section class="wrap" aria-labelledby="res"><h2 id="res" class="ruled">Previous event results</h2>${club.results.map(result).join('')}</section>
-  <section class="band" id="join" aria-labelledby="jn"><div class="wrap"><h2 id="jn">Great games.<br>Join our community!</h2>
-    <div><p>Any player, any stake.</p><p>Join Cornell Poker Club to play, learn, and meet our friendly community. Catch club announcements, talk about hands, and find the next home game.</p>
+  <section class="band" id="join" aria-labelledby="jn"><div class="wrap"><h2 id="jn">Join our community!</h2>
+    <div><p>Any player, any stake.</p><p>Catch club announcements, talk about hands, and find the next home game. We also share updates at general body meetings.</p>
     <p class="actions">${link(club.discord, 'Join our Discord', 'button')} ${link(club.instagram, 'Follow Instagram', 'button quiet')}</p></div></div></section>
   <section class="wrap" aria-label="Find your next step"><ul class="directory">
-    ${row('Join E-Board', 'Help bring our meetings, tournaments, and community to life. Applications for <span class="keep">2027–2028</span> will be shared here.', applications)}
+    ${row('Join E-Board', 'Help bring our meetings, tournaments, and community to life.', applications)}
     ${row('Learn', "Good poker rewarded. Let's study together!", `<p>${link('/education', 'Explore education')}</p>`)}
   </ul></section>
   <section class="wrap" aria-labelledby="faq-title"><h2 id="faq-title" class="ruled">FAQs</h2><div class="faqs">
-    ${questions}<details><summary>How do I contact the club?</summary><p>Email ${link('mailto:' + club.email, club.email)}.</p></details>
+    ${questions}
   </div></section>`;
 }
 
-const lessonUrl = (guide, lesson) => `${guide.url}/${lesson.id}`;
+const lessonUrl = (guide, lesson) => guide.standalone ? guide.url : `${guide.url}/${lesson.id}`;
 const readMinutes = body => Math.max(1, Math.ceil(body.replace(/<[^>]+>/g, ' ').trim().split(/\s+/).length / 200));
 
 function education() {
-  return `<div class="wrap page-head"><h1>Education.</h1></div>
-  ${guides.map(guide => `<section class="wrap guide-index" aria-labelledby="guide-${escape(guide.lessons[0].id)}">
+  return `${heading('Education.', 'Various strategy guides authored by experienced players.')}
+  ${guides.map(guide => guide.standalone ? `<section class="wrap guide-index quickstart" aria-label="Beginner guide">
+    <h2>${link(guide.url, guide.title)}</h2>
+    <p class="byline">by ${escape(guide.author)} · ${readMinutes(lessonBody(guide, guide.lessons[0].id))} min read</p>
+    <p class="guide-intro">${escape(guide.description)}</p>
+  </section>` : `<section class="wrap guide-index" aria-labelledby="guide-${escape(guide.lessons[0].id)}">
     <h2 id="guide-${escape(guide.lessons[0].id)}">${escape(guide.title)}</h2>
     <p class="byline">by ${escape(guide.author)}</p><p class="guide-intro">${escape(guide.description)}</p>
     <ol class="chapter-list">${guide.lessons.map((lesson, i) => `<li id="${escape(lesson.id)}">
@@ -99,12 +102,12 @@ function lessonPage(guide, lesson, position) {
     return other ? `<p><span class="byline">${label}</span><br>${link(lessonUrl(guide, other), other.title)}</p>` : '';
   };
   return `<article class="wrap chapter">
-    <header class="chapter-head"><p>${link('/education', 'All chapters')}</p>
-      <p class="byline">${escape(guide.title)} · ${position+1} of ${guide.lessons.length}</p>
+    <header class="chapter-head"><p>${link('/education', guide.standalone ? 'Back to Education' : 'All chapters')}</p>
+      ${guide.standalone ? '' : `<p class="byline">${escape(guide.title)} · ${position+1} of ${guide.lessons.length}</p>`}
       <h1>${escape(lesson.title)}</h1>
       <p class="byline">by ${escape(guide.author)} · ${readMinutes(lessonBody(guide, lesson.id))} min read</p></header>
     <div class="lesson" id="${escape(lesson.id)}">${body}</div>
-    <nav class="chapter-nav" aria-label="Other chapters">${adjacent(-1,'Previous')}${adjacent(1,'Next')}${position === guide.lessons.length-1 ? `<p>${link('/education','All chapters')}</p>` : ''}</nav>
+    ${guide.standalone ? '' : `<nav class="chapter-nav" aria-label="Other chapters">${adjacent(-1,'Previous')}${adjacent(1,'Next')}${position === guide.lessons.length-1 ? `<p>${link('/education','All chapters')}</p>` : ''}</nav>`}
   </article>`;
 }
 

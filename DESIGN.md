@@ -20,6 +20,7 @@ Do not bring back playing cards, poker tables, pixel art, casino styling or gene
 | --- | --- | --- |
 | Home | `/` | Home |
 | Education | `/education` | Education |
+| Quickstart | `/education/quickstart` | No. The Education tab is highlighted |
 | Strategy chapters | `/education/nlhe-fundamentals/{chapter}` | No. The Education tab is highlighted |
 | Sponsors | `/sponsors` | Sponsors |
 | About | `/about` | About |
@@ -31,12 +32,12 @@ Do not bring back playing cards, poker tables, pixel art, casino styling or gene
 | Section | Anchor | Holds |
 | --- | --- | --- |
 | Welcome | | Headline, tagline, what the club is |
-| General Body Meetings | `#events` | Day, time, room, what happens, Discord for updates |
+| General Body Meetings | `#events` | Day, time, room, and invitation |
 | Upcoming events | `#next-tournament` on the tournament | Next tournament |
 | Previous event results | | One results table per event |
-| Join | `#join` | Discord and Instagram |
+| Join | `#join` | Discord and Instagram, with announcement details |
 | Join E-Board, Learn | | One line each |
-| FAQs | `#faq-title` | Four questions |
+| FAQs | `#faq-title` | Two practical questions |
 
 `#events` sits on the meeting notice, so an old Events link shows the meeting first and the next tournament right below it.
 
@@ -85,7 +86,7 @@ The lowest text contrast is 7.2 to 1. Keep body text at 4.5 to 1 or better.
 
 ## 6. Components
 
-- **Meeting notice:** name, "Every week · All levels", day and time in large crimson Besley, room, description, Discord link. It appears once on the site.
+- **Meeting notice:** name, "All skill levels welcome", day and time in large crimson Besley, room and invitation. It appears once on the site.
 - **Row:** name, one or two sentences, then a link or status on the right. Used for the tournament, E-Board, Learn and guides.
 - **Tinted band:** the Join section on Home and the partnership line on Sponsors. One per page.
 - **Buttons:** one filled crimson button per section. An outlined button can sit beside it.
@@ -139,7 +140,7 @@ Every slot is optional. An empty slot adds nothing to the page.
 
 ## 11. Education
 
-A printed-style table of contents on Education links directly to six strategy chapters, attributed to Kyle Chun. Each chapter has a focused, narrow reading column, estimated reading time, and plain previous/next links. The first chapter remains longer; the source lesson text has not yet been rewritten. The original guide address redirects to Education. No cards, illustrations, progress gates, or forced sequence.
+A printed-style table of contents on Education links directly to six strategy chapters, attributed to Kyle Chun. Each chapter has a focused, narrow reading column, estimated reading time, and plain previous/next links. A separate beginner quickstart teaches rules, betting, hand rankings and notation; the six strategy chapters assume basic rules. Core Concepts is condensed and preserves the examples and underlying ideas. The original guide address redirects to Education. No cards, illustrations, progress gates, or forced sequence.
 
 One Join CPC button stays in the masthead; the actual Discord and Instagram actions remain in the home Join section. No duplicate Join button in the hero, About, or footer.
 

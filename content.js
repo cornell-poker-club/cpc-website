@@ -55,8 +55,4 @@ export const faqs = [
     'Do you play other poker variants?',
     'Yes! We also play Pot-Limit Omaha (PLO), usually online.',
   ],
-  [
-    'Where are announcements?',
-    'We post announcements on Instagram and Discord and share updates at general body meetings.',
-  ],
 ];

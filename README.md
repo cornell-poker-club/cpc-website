@@ -35,7 +35,7 @@ The production build excludes this mode and its graphics.
 | `vercel.json` | Vercel build settings and security headers |
 
 The routes are `/`, `/education`, `/sponsors`, and `/about`,
-plus one per lesson, such as `/education/nlhe-fundamentals/preflop`. Unknown addresses show the 404 page.
+plus a beginner quickstart at `/education/quickstart` and one per strategy lesson, such as `/education/nlhe-fundamentals/preflop`. Unknown addresses show the 404 page.
 The original guide address redirects to Education, where all six chapter links are listed.
 The old `/events` and `/play` addresses redirect to the homepage’s `#events` and `#join` sections.
 
@@ -51,7 +51,7 @@ stays in normal page flow.
 ## Education guides
 
 `/education` lists each guide’s chapters directly, with estimated reading times at 200 words/minute.
-Each chapter has its own reading page and previous/next links. All pages are built from the
+Each strategy chapter has its own reading page and previous/next links. Single-page guides set `standalone: true` and contain one lesson; the reading page uses the guide URL. All pages are built from the
 `guides` list in `education.js`; chapters stay out of the top navigation.
 
 To edit a guide, open its folder, such as `education/nlhe-fundamentals/`. Each lesson is one HTML
@@ -71,7 +71,7 @@ To add a guide:
    `/education/`.
 2. Create the folder that matches the `url`, such as `education/my-guide/` for
    `/education/my-guide`.
-3. Add one HTML file per lesson, named after the lesson's `id`. The `id` is its URL suffix and link anchor.
+3. Add one HTML file per lesson, named after the lesson's `id`. For multi-chapter guides, the `id` is its URL suffix and link anchor.
 4. Restart the server and run `npm run check`.
 
 ## Build and deploy

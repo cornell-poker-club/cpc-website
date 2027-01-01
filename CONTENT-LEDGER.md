@@ -94,3 +94,18 @@ Kyle requested removing the yellow preview banner, repeated Join CPC buttons and
 and changing the byline to Kyle Chun. The six original lesson bodies are preserved verbatim;
 only their reading-page structure, headings, navigation and metadata changed. The working
 series title is No-Limit Hold’em Strategy. The old guide URL redirects to Education.
+
+
+## Jan 1 editorial follow-up
+
+Kyle approved a separate beginner quickstart and shorter core strategy chapter. Rules,
+blinds, betting rounds, hand rankings, and notation moved to the quickstart with the heads-up
+exception clarified. Core retains ranges, combos/blockers, pot odds, equity realization,
+balance/range protection, implied odds, draws/outs, both probability tables and worked
+examples. Preflop, flop, turn, and river retain their practical heuristics but qualify absolute
+wording about limping, nut-changing turns, multiway bluffs, and bluffcatching. The glossary
+retains terms for readers who need a reference. No new specialized strategy system was added.
+
+Education restores the exact approved subtitle. Home removes redundant Join/announcement
+copy and the announcements/contact FAQs; its existing Discord and Instagram calls to action,
+footer email, meeting facts, tournament information, photos, results and E-Board links remain.

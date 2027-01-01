@@ -72,7 +72,7 @@ section { margin-top: clamp(3.25rem, 5.5vw, 4.75rem); }
 .opening h1 { grid-column: 1 / -1; padding-bottom: clamp(1.25rem, 2.4vw, 1.875rem); border-bottom: 3px solid var(--ink); font-size: 7.62cqi; letter-spacing: -.03em; white-space: nowrap; }
 .invite { grid-column: span 5; display: grid; gap: 1.5rem; align-content: start; padding-block: 2.25rem; } .invite .standfirst { font-size: clamp(1.25rem, 2.1vw, 1.625rem); }
 .notice { grid-column: span 7; display: grid; gap: .375rem; align-content: start; margin: 2.25rem 0; }
-.notice h2 { font-size: clamp(1.5rem, 2.3vw, 1.875rem); } .notice .about { max-width: 34rem; margin-top: .625rem; } .when { font-size: clamp(1.875rem, 4.1vw, 3.25rem); font-weight: 650; line-height: 1.15; letter-spacing: -.02em; color: var(--crimson); } .when span { display: inline-block; } .place { font-size: 1.1875rem; font-weight: 650; }
+.notice h2 { font-size: clamp(1.5rem, 2.3vw, 1.875rem); } .when { font-size: clamp(1.875rem, 4.1vw, 3.25rem); font-weight: 650; line-height: 1.15; letter-spacing: -.02em; color: var(--crimson); } .when span { display: inline-block; } .place { font-size: 1.1875rem; font-weight: 650; }
 .opening + section { margin-top: clamp(1.25rem, 2.5vw, 2rem); }
 /* On wide screens the lead photograph is exactly as tall as the text beside it. */
 .lead-photo { display: grid; grid-template-rows: minmax(0, 1fr) auto; } .lead-photo .photo { height: 100%; aspect-ratio: auto; contain: size; }
@@ -99,6 +99,8 @@ thead th { background: var(--stock); font-weight: 650; } tbody th { width: 6.5re
 .guide-index { max-width: 55rem; margin-top: clamp(1.5rem, 3vw, 2.25rem); margin-inline-start: max(var(--edge), calc((100% - 74rem) / 2)); margin-inline-end: auto; }
 .byline { color: var(--soft); font-size: .9375rem; }
 .guide-index .byline { margin-top: .4rem; }
+.quickstart { padding-bottom: 1.15rem; border-bottom: 1px solid var(--rule); }
+.quickstart .guide-intro { margin-bottom: 0; }
 .guide-intro { margin: .8rem 0 1.75rem; max-width: 42rem; }
 .chapter-list { padding: 0; list-style: none; border-top: 3px solid var(--ink); }
 .chapter-list li { display: grid; grid-template-columns: 2.8rem minmax(0,1fr) auto; gap: .75rem; align-items: baseline; padding-block: 1.1rem; border-bottom: 1px solid var(--rule); }
