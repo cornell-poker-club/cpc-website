@@ -5,7 +5,7 @@ packages need to be installed.
 
 ## Edit and preview
 
-Use Node.js 22 or newer. Pushing to `main` deploys to production.
+Use Node.js 22 or newer. Pushing to `main` deploys to production. Obtain CPC leadership approval before publishing.
 
 ```sh
 npm run dev
@@ -14,7 +14,9 @@ npm run dev
 Open [localhost:4173](http://localhost:4173). Save your edits and refresh the page.
 Restart the server after changing `pages.js`, `content.js`, or `education.js`. To preview the
 actual build output instead, run `npm run preview`. Both commands use port 4173 by default.
-Set `PORT=3000` before the command to change it.
+Set `PORT=3000` before the command to change it. For the local-only photo layout, run
+`npm run wireframe`. It uses the same templates with labeled placeholders, never real photos.
+The production build excludes this mode and its graphics.
 
 | File | What to edit |
 | --- | --- |
@@ -24,17 +26,19 @@ Set `PORT=3000` before the command to change it.
 | `education/` | Lesson text, one folder per guide and one HTML file per lesson |
 | `index.html` | Shared header, navigation placement, and footer |
 | `styles.css` | All site styles, including colors, page width, and responsive layout |
-| `app.js` | Mobile menu behavior |
+| `DESIGN.md` | Approved design rules and photography specifications |
+| `photos.js` | Optional approved photo metadata (empty until permission is confirmed) |
+| `assets/fonts/` | Locally served fonts and SIL Open Font Licenses |
 | `assets/brands/` | Club and sponsor logos |
 | `assets/favicon.png` | Tab icon, exported from `assets/brands/cpc.webp` |
 | `scripts/` | Development server, static build, and checks |
 | `vercel.json` | Vercel build settings and security headers |
 
-The routes are `/`, `/events`, `/education`, `/sponsors`, `/about`, and `/play`,
+The routes are `/`, `/education`, `/sponsors`, and `/about`,
 plus one per guide, such as `/education/nlhe-fundamentals`. Unknown addresses show the 404 page.
+The old `/events` and `/play` addresses redirect to the homepage’s `#events` and `#join` sections.
 
-When an upcoming tournament is announced, set `club.nextTournament` in `content.js`. Home and
-Events use the same record. Only `title` is needed; missing details show as TBA. Set its
+When an upcoming tournament is announced, set `club.nextTournament` in `content.js`. The consolidated homepage uses that record. Only `title` is needed; missing details show as TBA. Set its
 `registrationUrl` to the club’s external registration form. When e-board applications open, set
 `club.applications` to the application link. Use full `https://` links. Keep JS, HTML, and CSS
 lines around 100 characters where practical.
@@ -45,7 +49,7 @@ stays in normal page flow.
 
 ## Education guides
 
-`/education` shows one box per guide, and each guide has its own page. Both are built from the
+`/education` shows one row per guide, and each guide has its own page. Both are built from the
 `guides` list in `education.js`. Guide pages stay out of the top navigation.
 
 To edit a guide, open its folder, such as `education/nlhe-fundamentals/`. Each lesson is one HTML
@@ -54,7 +58,9 @@ lesson title as an `<h2>`. Put each `<table>` inside `<div class="table-wrap">` 
 phones. In the NLHE guide, a jargon term is bold only where it first appears, and the jargon list
 is the last lesson.
 
-Put any images in `assets/` as SVG, WebP, or PNG files. The security policy in `vercel.json` blocks
+Put approved images in `assets/` as SVG, WebP, or PNG files. For club photographs,
+follow DESIGN.md, remove location metadata, use descriptive alt text, and obtain
+permission from recognizable people. No analytics, forms, or external embeds are used. The security policy in `vercel.json` blocks
 images from other sites, inline styles, and inline scripts.
 
 To add a guide:
@@ -74,10 +80,10 @@ npm run check
 
 The check rebuilds `dist/`, validates headings, internal links, assets, and guides, then tests
 the local server. For a build alone, run `npm run build`. Vercel serves `dist/`, which
-contains a separate HTML file per route and a 404 page. Page content works without JavaScript.
+contains a separate HTML file per route and a 404 page. No client-side JavaScript is needed.
 
 Vercel deploys `main` to production and gives other branches a preview link. Run the check and
-review the site before merging or pushing to `main`. Review the build in
+review the site and obtain leadership approval before merging or pushing to `main`. Review the build in
 [Vercel Deployments](https://vercel.com/team-me-ed88/cpc-website/deployments).
 
 ## Logo sources

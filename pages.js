@@ -1,308 +1,149 @@
 import { club, sponsors, coreValues, faqs } from './content.js';
 import { guides, lessonBody } from './education.js';
+import { photos as approvedPhotos } from './photos.js';
 
-export const escape = (value) => String(value).replace(/[&<>"']/g, (char) => ({
+export const escape = value => String(value).replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[char]);
 
-// Web links open in a new tab; site and email links do not.
-function link(href, label, className = 'text-link') {
-  const external = href.startsWith('http');
-  const target = external ? ' target="_blank" rel="noopener noreferrer"' : '';
-  return `<a class="${className}" href="${escape(href)}"${target}>
-    <span class="link-label">${escape(label)}</span>
-    <span aria-hidden="true">↗</span>
-    ${external ? '<span class="sr-only"> (opens in a new tab)</span>' : ''}
-  </a>`;
+// Mark only links that actually open a new tab.
+const externalIcon = '<svg class="out" viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M2.5 1h6.5v6.5M9 1 1 9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span class="sr-only"> (opens in a new tab)</span>';
+function link(href, label, cls = 'link') {
+  const external = /^https?:\/\//.test(href);
+  return `<a class="${cls}" href="${escape(href)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${escape(label)}${external ? externalIcon : ''}</a>`;
 }
 
-function intro(title, description, actions = '') {
-  return `<section class="intro">
-    <div class="section">
-      <h1>${title}</h1>
-      <p>${description}</p>
-      ${actions ? `<div class="actions">${actions}</div>` : ''}
-    </div>
-  </section>`;
+function heading(title, description, extra = '') {
+  return `<div class="wrap page-head"><h1>${escape(title)}</h1><p class="standfirst">${escape(description)}</p>${extra}</div>`;
 }
 
-function meetingDetails() {
+function photoImage(photo, cls = 'photo', eager = false) {
+  const focus = ['top', 'bottom'].includes(photo.focus) ? ` at-${photo.focus}` : '';
+  return `<img class="${cls}${focus}" src="${escape(photo.src)}" width="${escape(photo.width)}" height="${escape(photo.height)}" alt="${escape(photo.alt)}"${eager ? '' : ' loading="lazy"'}>`;
+}
+function figure(photo, cls = '') {
+  return `<figure${cls ? ` class="${cls}"` : ''}>${photoImage(photo, 'photo', cls === 'lead-photo')}${photo.caption ? `<figcaption>${escape(photo.caption)}</figcaption>` : ''}</figure>`;
+}
+function gallery(list, label, cls = '') {
+  return list.length ? `<section class="wrap photos n${list.length}${cls}" aria-label="${label}">${list.map(p => figure(p)).join('')}</section>` : '';
+}
+
+function tournament() {
+  const event = club.nextTournament;
+  if (!event) return `<div class="next" id="next-tournament"><h3>Next tournament</h3><p class="pending">Date, location, format, and registration information TBA.</p></div>`;
+  const meta = `${escape(event.date || 'Date TBA')} · <span class="keep">${escape(event.location || 'Location TBA')}</span>`;
+  return `<div class="next" id="next-tournament">
+    <h3>${escape(event.title)}</h3><p>${escape(event.description || 'Format and registration information TBD.')}</p>
+    <div><p class="tba">${meta}</p>${event.registrationUrl ? `<p class="registration">${link(event.registrationUrl, 'Register for the tournament', 'button')}</p>` : '<p class="note">Registration not yet announced</p>'}</div>
+  </div>`;
+}
+
+function result({ title, season, players }) {
+  const rows = players.map((name, i) => `<tr><th scope="row">${i + 1}</th><td>${escape(name)}</td></tr>`).join('');
+  return `<div class="result"><div><h3>${escape(title)}</h3><p>${escape(season)}</p></div>
+    <table><caption class="sr-only">${escape(title)} results</caption><thead><tr><th scope="col">Place</th><th scope="col">Player</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function row(title, text, end) { return `<li><h2>${title}</h2><p>${text}</p>${end}</li>`; }
+
+function home(photos) {
   const { schedule, location } = club.meeting;
-  return `<dl class="meeting-details">
-    <div><dt>When</dt><dd>${escape(schedule)}</dd></div>
-    <div><dt>Where</dt><dd>${escape(location)}</dd></div>
-  </dl>`;
-}
-
-const eventMeta = (event) =>
-  `${escape(event?.date || 'Date TBA')} · ${escape(event?.location || 'Location TBA')}`;
-
-function home() {
-  const event = club.nextTournament;
-  const headline = escape(event?.title || 'Upcoming Events');
-  const details = event ? eventMeta(event) : 'TBD';
-
-  return `${intro(
-    'Welcome to Cornell Poker!',
-    'Good things happen to good players.',
-    link('/play', 'Join CPC', 'button') +
-      link('/events', 'View events', 'button button-outline'),
-  )}
-  <section class="section" aria-label="Find your next step">
-    <div class="grid grid-three">
-      <article class="card path-card">
-        <h2>${headline}</h2>
-        <p>${details}</p>
-        ${link('/events#next-tournament', 'View details')}
-      </article>
-      <article class="card path-card">
-        <h2>Play</h2>
-        <p>Any player, any stake.</p>
-        ${link('/play', 'Get in there')}
-      </article>
-      <article class="card path-card">
-        <h2>Learn</h2>
-        <p>Good poker rewarded. Let's study together!</p>
-        ${link('/education', 'Explore education')}
-      </article>
-    </div>
-  </section>
-  <section class="section split-section">
-    <h2>Great games.<br>Join our community!</h2>
-    <div>
-      <p>Weekly general body meetings and several tournaments per semester.
-        A place to learn, challenge yourself critically, and meet new people.</p>
-      ${link('/about', 'Get to know CPC')}
-    </div>
-  </section>`;
-}
-
-function tournamentCard() {
-  const event = club.nextTournament;
-  const registration = event?.registrationUrl
-    ? link(event.registrationUrl, 'Register for the tournament', 'button')
-    : '<p class="status">Registration not yet announced</p>';
-
-  return `<article class="card" id="next-tournament">
-    <p class="eyebrow">Tournament</p>
-    <h3>${escape(event?.title || 'Next tournament')}</h3>
-    <p>${escape(event?.description || 'Dates, format, and registration information TBD.')}</p>
-    <p class="event-meta">${eventMeta(event)}</p>
-    ${registration}
-  </article>`;
-}
-
-function resultsCard({ title, season, players }) {
-  const rows = players.map((name, i) => `<tr>
-    <th scope="row">${i + 1}</th>
-    <td>${escape(name)}</td>
-  </tr>`).join('');
-
-  return `<article class="card">
-    <h3>${escape(title)}</h3>
-    <p>${escape(season)}</p>
-    <div class="table-wrap">
-      <table>
-        <caption class="sr-only">${escape(title)} results</caption>
-        <thead><tr><th scope="col">Place</th><th scope="col">Player</th></tr></thead>
-        <tbody>${rows}</tbody>
-      </table>
-    </div>
-  </article>`;
-}
-
-function events() {
-  return `${intro('Our events.', 'Meetings, tournaments, and results.')}
-  <section class="section">
-    <h2>Upcoming events</h2>
-    <div class="grid grid-two">
-      ${tournamentCard()}
-      <article class="card">
-        <p class="eyebrow">Every week · All levels</p>
-        <h3>General Body Meetings</h3>
-        <p>Our weekly meetup to play poker, develop skills, and meet fellow members.</p>
-        ${meetingDetails()}
-        ${link(club.discord, 'Check Discord for updates')}
-      </article>
-    </div>
-  </section>
-  <section class="section">
-    <h2>Previous event results</h2>
-    <div class="grid results">${club.results.map(resultsCard).join('')}</div>
-  </section>`;
+  const when = escape(schedule).replace(' @ ', '</span> <span>@ ');
+  const applications = club.applications
+    ? `<p>${link(club.applications, 'Apply to the e-board')}</p>`
+    : '<p class="note">Application dates &amp; link TBA</p>';
+  const questions = faqs.map(([q, a]) => `<details><summary>${escape(q)}</summary><p>${escape(a)}</p></details>`).join('');
+  return `<div class="wrap opening${photos.home ? ' with-photo' : ''}">
+    <h1>Welcome to Cornell Poker!</h1>
+    <div class="invite"><p class="standfirst">Good things happen to good players.</p>
+      <p>Weekly general body meetings and several tournaments per semester. A place to learn, challenge yourself critically, and meet new people.</p>
+      <p class="actions">${link('#join', 'Join CPC', 'button')}</p></div>
+    <section class="notice" id="events" aria-labelledby="gb"><h2 id="gb">General Body Meetings</h2><p class="note">Every week · All levels</p>
+      <p class="when"><span>${when}</span></p><p class="place">${escape(location)}</p>
+      <p class="about">Our weekly meetup to play poker, develop skills, and meet fellow members. Come play, learn the rules, or just meet the club.</p>
+      <p>${link(club.discord, 'Check Discord for updates')}</p></section>
+    ${photos.home ? figure(photos.home, 'lead-photo') : ''}
+  </div>
+  <section class="wrap" aria-labelledby="up"><h2 id="up" class="ruled">Upcoming events</h2>${tournament()}</section>
+  ${gallery(photos.events, 'Event photographs')}
+  <section class="wrap" aria-labelledby="res"><h2 id="res" class="ruled">Previous event results</h2>${club.results.map(result).join('')}</section>
+  <section class="band" id="join" aria-labelledby="jn"><div class="wrap"><h2 id="jn">Great games.<br>Join our community!</h2>
+    <div><p>Any player, any stake.</p><p>Join Cornell Poker Club to play, learn, and meet our friendly community. Catch club announcements, talk about hands, and find the next home game.</p>
+    <p class="actions">${link(club.discord, 'Join our Discord', 'button')} ${link(club.instagram, 'Follow Instagram', 'button quiet')}</p></div></div></section>
+  <section class="wrap" aria-label="Find your next step"><ul class="directory">
+    ${row('Join E-Board', 'Help bring our meetings, tournaments, and community to life. Applications for <span class="keep">2027–2028</span> will be shared here.', applications)}
+    ${row('Learn', "Good poker rewarded. Let's study together!", `<p>${link('/education', 'Explore education')}</p>`)}
+  </ul></section>
+  <section class="wrap" aria-labelledby="faq-title"><h2 id="faq-title" class="ruled">FAQs</h2><div class="faqs">
+    ${questions}<details><summary>How do I contact the club?</summary><p>Email ${link('mailto:' + club.email, club.email)}.</p></details>
+  </div></section>`;
 }
 
 function education() {
-  const cards = guides.map(({ title, author, url }) => `<article class="card path-card">
-    <h2>${escape(title)}</h2>
-    <p>by ${escape(author)}</p>
-    ${link(url, 'Read the guide')}
-  </article>`).join('');
-
-  return `${intro('Education.', 'Various strategy guides authored by experienced players.')}
-  <section class="section" aria-label="Strategy guides">
-    <div class="grid grid-three">${cards}</div>
-  </section>`;
+  return `${heading('Education.', 'Various strategy guides authored by experienced players.')}
+  <section class="wrap" aria-label="Strategy guides"><ul class="directory guides">
+    ${guides.map(({title, author, url}) => row(escape(title), 'by ' + escape(author), `<p>${link(url, 'Read the guide', 'button')}</p>`)).join('')}
+  </ul></section>`;
 }
-
 function guidePage(guide) {
-  const contents = guide.lessons.map(({ id, title }) =>
-    `<li><a href="#${id}">${escape(title)}</a></li>`).join('');
-  const sections = guide.lessons.map(({ id, title }) => `<section class="section lesson" id="${id}">
-    <h2>${escape(title)}</h2>
-    ${lessonBody(guide, id)}
-  </section>`).join('');
-
-  return `${intro(
-    escape(guide.title),
-    `by ${escape(guide.author)}`,
-    link('/education', 'Back to Education', 'button button-outline'),
-  )}
-  <nav class="section lesson-contents" aria-labelledby="contents-title">
-    <h2 id="contents-title">Contents</h2>
-    <ol>${contents}</ol>
-  </nav>
-  ${sections}`;
+  const contents = guide.lessons.map(({id, title}) => `<li><a href="#${escape(id)}">${escape(title)}</a></li>`).join('');
+  const lessons = guide.lessons.map(({id,title}) => `<section class="lesson" id="${escape(id)}"><h2>${escape(title)}</h2>${lessonBody(guide,id)}</section>`).join('');
+  return `${heading(guide.title, 'by ' + guide.author, `<p>${link('/education','Back to Education')}</p>`)}
+  <div class="wrap reading"><nav class="contents" aria-labelledby="ct"><h2 id="ct">Contents</h2><ol>${contents}</ol></nav><div class="lessons">${lessons}</div></div>`;
 }
 
-function play() {
-  const applications = club.applications
-    ? link(club.applications, 'Apply to the e-board')
-    : '<p class="status">Application dates &amp; link TBA</p>';
-
-  const questions = faqs.map(([question, answer]) => `<details>
-    <summary>${escape(question)}</summary>
-    <p>${escape(answer)}</p>
-  </details>`).join('');
-
-  return `${intro(
-    'Come play with us!',
-    'Join Cornell Poker Club to play, learn, and meet our friendly community.',
-    link(club.discord, 'Join our Discord', 'button') +
-      link(club.instagram, 'Follow Instagram', 'button button-outline'),
-  )}
-  <div class="section">
-    <div class="grid grid-three">
-      <article class="card">
-        <h2>Join the community</h2>
-        <p>Catch club announcements, talk about hands, and find the next home game.</p>
-        <div class="stack">
-          ${link(club.discord, 'Open Discord')}
-          ${link(club.instagram, 'Find us on Instagram')}
-        </div>
-      </article>
-      <article class="card">
-        <h2>Weekly G-body</h2>
-        <p>Come play, learn the rules, or just meet the club.</p>
-        ${meetingDetails()}
-        ${link('/events', 'See events')}
-      </article>
-      <article class="card">
-        <h2>Join E-Board</h2>
-        <p>Help bring our meetings, tournaments, and community to life.
-          Applications for 2027–2028 will be shared here.</p>
-        ${applications}
-      </article>
-    </div>
-  </div>
-  <section class="section" aria-labelledby="faq-title">
-    <h2 id="faq-title">FAQs</h2>
-    ${questions}
-    <details>
-      <summary>How do I contact the club?</summary>
-      <p>Email <a href="mailto:${escape(club.email)}">${escape(club.email)}</a>.</p>
-    </details>
-  </section>`;
+function about(photos) {
+  const members = new Map();
+  for (const [names, role] of club.board)
+    for (const name of names.split(' / ')) members.set(name, [...(members.get(name) || []), role]);
+  const complete = members.size > 0 && [...members.keys()].every(name => photos.board[name]);
+  const roster = complete
+    ? `<ul class="yearbook">${[...members].map(([name, roles]) => `<li>${photoImage(photos.board[name], 'photo portrait')}<h3>${escape(name)}</h3>${roles.map(role => `<p>${escape(role)}</p>`).join('')}</li>`).join('')}</ul>`
+    : `<dl class="roster">${club.board.map(([names, role]) => `<div><dt>${escape(role)}</dt><dd>${escape(names)}</dd></div>`).join('')}</dl>`;
+  return `${heading('About us.', 'A little more about our community.', `<p class="actions">${link('/#join','Join CPC','button')} ${link(club.linkedin,'LinkedIn','button quiet')}</p>`)}
+    <section class="wrap"><h2 class="ruled">Our Core Values</h2>
+      <ul class="values">${coreValues.map(([title, body]) => `<li><h3>${escape(title)}</h3><p>${escape(body)}</p></li>`).join('')}</ul>
+      <p class="ack">The Cornell Poker Club acknowledges that poker is a game of skill that involves luck. We do not endorse any form of gambling.</p>
+    </section>
+    <section class="wrap"><h2 class="ruled">Our E-Board</h2>${roster}</section>
+    ${gallery(photos.gallery,'Club photographs',' collection')}`;
 }
-
-function about() {
-  const values = coreValues.map(([title, body]) =>
-    `<li class="card"><h3>${escape(title)}</h3><p>${escape(body)}</p></li>`).join('');
-  const board = club.board.map(([name, role]) =>
-    `<li><strong>${escape(name)}</strong><span>${escape(role)}</span></li>`).join('');
-
-  return `${intro(
-    'About us.',
-    'A little more about our community.',
-    link('/play', 'Join CPC', 'button') +
-      link(club.linkedin, 'LinkedIn', 'button button-outline'),
-  )}
-  <section class="section">
-    <h2>Our Core Values</h2>
-    <ul class="grid grid-three plain-list">${values}</ul>
-    <p class="acknowledgment">The Cornell Poker Club acknowledges that poker is a game of
-      skill that involves luck. We do not endorse any form of gambling.</p>
-  </section>
-  <section class="section">
-    <h2>Our E-Board</h2>
-    <ul class="grid grid-four board-list plain-list">${board}</ul>
-  </section>`;
-}
-
 function sponsorPage() {
-  const logos = sponsors.map(({ name, logo, light }) => `<li class="sponsor">
-    <img ${light ? 'class="sponsor-logo-light"' : ''}
-      src="/assets/brands/${escape(logo)}" alt="${escape(name)}">
-  </li>`).join('');
-
-  return `<section class="section simple-page">
-    <h1>Sponsors</h1>
-    <p>Thank you to the organizations that support Cornell Poker Club.</p>
-    <ul class="sponsor-wall plain-list">${logos}</ul>
-    <p class="sponsor-inquiry">Interested in partnering with CPC?
-      ${link('mailto:' + club.email, 'Contact Us')}
-    </p>
-  </section>`;
+  const logos = sponsors.map(({name,logo,light}) => `<li class="sponsor"><img${light ? ' class="logo-dark"' : ''} src="/assets/brands/${escape(logo)}" alt="${escape(name)}" loading="lazy"></li>`).join('');
+  return `${heading('Sponsors','Thank you to the organizations that support Cornell Poker Club.')}
+    <section class="wrap" aria-label="Sponsor logos"><ul class="sponsor-wall">${logos}</ul></section>
+    <section class="band last" aria-label="Partnerships"><div class="wrap"><p class="partner">Interested in partnering with CPC? ${link('mailto:' + club.email,'Contact Us')}</p></div></section>`;
 }
 
-// Pages with a label appear in the top navigation. Guides highlight their parent there instead.
 export const pages = {
   '/': { title: 'Cornell Poker Club', label: 'Home', render: home },
-  '/events': { title: 'Events', label: 'Events', render: events },
   '/education': { title: 'Education', label: 'Education', render: education },
   '/sponsors': { title: 'Sponsors', label: 'Sponsors', render: sponsorPage },
   '/about': { title: 'About', label: 'About', render: about },
-  '/play': { title: 'Join CPC', label: 'Join CPC', render: play },
-  ...Object.fromEntries(guides.map((guide) => [guide.url, {
-    title: guide.title,
-    parent: '/education',
-    render: () => guidePage(guide),
+  ...Object.fromEntries(guides.map(guide => [guide.url, {
+    title: guide.title, parent: '/education', render: () => guidePage(guide),
   }])),
 };
-
 const notFound = {
   title: 'Page not found',
-  render: () => `<section class="section simple-page">
-    <h1>This seat is empty.</h1>
-    <p>We couldn’t find that page.</p>
-    <p>${link('/', 'Back to home', 'button')}</p>
-  </section>`,
+  render: () => `<div class="wrap page-head lost"><h1>This seat is empty.</h1><p class="standfirst">We couldn’t find that page.</p><p>${link('/','Back to home','button')}</p></div>`,
 };
-
 function navigation(route) {
-  const parent = Object.hasOwn(pages, route) ? pages[route].parent : null;
-  const labeled = Object.entries(pages).filter(([, { label }]) => label);
-  const entries = labeled.map(([href, { label }]) => {
-    const state = href === route ? 'page' : href === parent && 'true';
-    const current = state ? ` aria-current="${state}"` : '';
-    const action = href === '/play' ? ' class="button button-small"' : '';
-    return `<a href="${href}"${current}${action}>${label}</a>`;
+  const parent = pages[route]?.parent;
+  const entries = Object.entries(pages).filter(([,page]) => page.label).map(([href,page]) => {
+    const current = href === route ? ' aria-current="page"' : href === parent ? ' aria-current="true"' : '';
+    return `<a href="${href}"${current}>${page.label}</a>`;
   });
-
-  return entries.join('\n        ');
+  return [...entries,'<a href="/#join" class="nav-join">Join CPC</a>'].join('\n      ');
 }
 
-export function renderPage(shell, route) {
+export function renderPage(shell, route, {photos = approvedPhotos, wireframe = false} = {}) {
   const page = Object.hasOwn(pages, route) ? pages[route] : notFound;
-  const title = route === '/' ? page.title : `${page.title} | Cornell Poker Club`;
   const values = {
-    title: escape(title),
-    navigation: navigation(route),
-    main: page.render(),
-    year: new Date().getFullYear(),
-    email: escape(club.email),
-    instagram: escape(club.instagram),
+    title: escape(route === '/' ? page.title : page.title + ' | Cornell Poker Club'),
+    navigation: navigation(route), main: page.render(photos),
+    year: new Date().getFullYear(), email: escape(club.email), instagram: escape(club.instagram),
+    externalIcon, robots: wireframe ? '<meta name="robots" content="noindex">' : '',
+    wireframeNote: wireframe ? '<aside class="wireframe-note">Wireframe only. The marked boxes show where approved club photos would go.</aside>' : '',
   };
-
   return shell.replace(/\{\{(\w+)\}\}/g, (_, key) => values[key]);
 }

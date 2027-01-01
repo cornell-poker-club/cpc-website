@@ -28,13 +28,13 @@ export const club = {
 };
 
 export const sponsors = [
-  { name: 'SLOWPLAY', logo: 'slowplay.webp', light: true },
-  { name: 'Jane Street', logo: 'jane-street.svg' },
-  { name: 'Hudson River Trading (HRT)', logo: 'hrt.svg' },
-  { name: 'Susquehanna (SIG)', logo: 'susquehanna.svg', light: true },
   { name: 'Citadel', logo: 'citadel.svg' },
+  { name: 'Hudson River Trading (HRT)', logo: 'hrt.svg' },
+  { name: 'Jane Street', logo: 'jane-street.svg' },
   { name: 'Polymarket', logo: 'polymarket.webp' },
   { name: 'Pure Poker', logo: 'pure-poker.svg', light: true },
+  { name: 'SLOWPLAY', logo: 'slowplay.webp', light: true },
+  { name: 'Susquehanna (SIG)', logo: 'susquehanna.svg', light: true },
 ];
 
 export const coreValues = [

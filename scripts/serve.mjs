@@ -2,16 +2,20 @@ import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { pages, renderPage } from '../pages.js';
+import * as wire from './wireframe.mjs';
 
 const built = process.argv.includes('--dist');
+const wireframe = process.argv.includes('--wireframe');
+if (built && wireframe) throw new Error('Wireframes are development-only.');
 const port = Number(process.env.PORT || 4173);
 // Send the same headers as production.
-const { headers: [{ headers }] } = JSON.parse(await readFile('vercel.json', 'utf8'));
+const { headers: [{ headers }], redirects } = JSON.parse(await readFile('vercel.json', 'utf8'));
+const moved = new Map(redirects.map(({source, destination}) => [source, destination]));
 const siteHeaders = Object.fromEntries(headers.map(({ key, value }) => [key, value]));
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8',
+  '.woff2': 'font/woff2',
   '.svg': 'image/svg+xml',
   '.webp': 'image/webp',
   '.png': 'image/png',
@@ -35,10 +39,22 @@ const server = http.createServer(async (req, res) => {
 
   try {
     const pathname = req.url.split('?')[0];
+    if (moved.has(pathname)) {
+      res.setHeader('Location', moved.get(pathname));
+      respond(req, res, 308, '');
+      return;
+    }
+    if (wireframe && pathname.startsWith('/wireframe/')) {
+      const name = pathname.slice('/wireframe/'.length, -4);
+      if (pathname.endsWith('.svg') && Object.hasOwn(wire.files, name)) {
+        respond(req, res, 200, wire.files[name], types['.svg']);
+        return;
+      }
+    }
     const route = pathname.replace(/\/$/, '') || '/';
     // Serve only the public routes and asset paths in either mode.
-    const asset = pathname === '/app.js' || pathname === '/styles.css' ||
-      /^\/assets\/(?:[\w-]+\/)*[\w.-]+\.(?:svg|webp|png)$/.test(pathname);
+    const asset = pathname === '/styles.css' ||
+      /^\/assets\/(?:[\w-]+\/)*[\w.-]+\.(?:svg|webp|png|woff2)$/.test(pathname);
     if (asset) {
       const file = join(built ? 'dist' : '.', pathname.slice(1));
       respond(req, res, 200, await readFile(file), types[extname(file)]);
@@ -48,7 +64,7 @@ const server = http.createServer(async (req, res) => {
     const found = Object.hasOwn(pages, route);
     const html = built
       ? await readFile(found ? join('dist', route.slice(1), 'index.html') : 'dist/404.html')
-      : renderPage(await readFile('index.html', 'utf8'), route);
+      : renderPage(await readFile('index.html', 'utf8'), route, wireframe ? { photos: wire.photos, wireframe: true } : {});
     respond(req, res, found ? 200 : 404, html, types['.html']);
   } catch (error) {
     if (error.code !== 'ENOENT') console.error(error);
