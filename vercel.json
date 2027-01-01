@@ -41,6 +41,16 @@
       "source": "/play/",
       "destination": "/#join",
       "permanent": true
+    },
+    {
+      "source": "/education/nlhe-fundamentals",
+      "destination": "/education",
+      "permanent": true
+    },
+    {
+      "source": "/education/nlhe-fundamentals/",
+      "destination": "/education",
+      "permanent": true
     }
   ]
 }

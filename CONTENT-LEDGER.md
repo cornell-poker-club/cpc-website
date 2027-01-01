@@ -86,3 +86,11 @@ I changed none of these. They are questions about accuracy, not legal advice.
 7. **Sponsor links.** The logos have no links today, so there were none to preserve, and I added none.
 
 Kyle confirmed the motto reference is figurative and requested that it be retained. No other new copy edits were approved.
+
+
+## Jan 1 debloat and Education
+
+Kyle requested removing the yellow preview banner, repeated Join CPC buttons and footer Join,
+and changing the byline to Kyle Chun. The six original lesson bodies are preserved verbatim;
+only their reading-page structure, headings, navigation and metadata changed. The working
+series title is No-Limit Hold’em Strategy. The old guide URL redirects to Education.

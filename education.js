@@ -4,16 +4,17 @@ import { readFileSync } from 'node:fs';
 // Lessons are in page order; each id is the section anchor and the file name.
 export const guides = [
   {
-    title: "No-Limit Hold'em Fundamentals",
-    author: 'kylepunts',
+    title: "No-Limit Hold’em Strategy",
+    author: 'Kyle Chun',
     url: '/education/nlhe-fundamentals',
+    description: 'For players who know the rules and want to develop a more structured approach to the game.',
     lessons: [
-      { id: 'fundamentals', title: 'Poker fundamentals' },
+      { id: 'fundamentals', title: 'Core concepts' },
       { id: 'preflop', title: 'Preflop play' },
       { id: 'flop', title: 'Playing the flop' },
       { id: 'turn', title: 'Playing the turn' },
       { id: 'river', title: 'Playing the river' },
-      { id: 'jargon', title: 'Jargon list' },
+      { id: 'jargon', title: 'Glossary' },
     ],
   },
 ];

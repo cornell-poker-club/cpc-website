@@ -56,7 +56,7 @@ function home(photos) {
     <h1>Welcome to Cornell Poker!</h1>
     <div class="invite"><p class="standfirst">Good things happen to good players.</p>
       <p>Weekly general body meetings and several tournaments per semester. A place to learn, challenge yourself critically, and meet new people.</p>
-      <p class="actions">${link('#join', 'Join CPC', 'button')}</p></div>
+    </div>
     <section class="notice" id="events" aria-labelledby="gb"><h2 id="gb">General Body Meetings</h2><p class="note">Every week · All levels</p>
       <p class="when"><span>${when}</span></p><p class="place">${escape(location)}</p>
       <p class="about">Our weekly meetup to play poker, develop skills, and meet fellow members. Come play, learn the rules, or just meet the club.</p>
@@ -78,17 +78,34 @@ function home(photos) {
   </div></section>`;
 }
 
+const lessonUrl = (guide, lesson) => `${guide.url}/${lesson.id}`;
+const readMinutes = body => Math.max(1, Math.ceil(body.replace(/<[^>]+>/g, ' ').trim().split(/\s+/).length / 200));
+
 function education() {
-  return `${heading('Education.', 'Various strategy guides authored by experienced players.')}
-  <section class="wrap" aria-label="Strategy guides"><ul class="directory guides">
-    ${guides.map(({title, author, url}) => row(escape(title), 'by ' + escape(author), `<p>${link(url, 'Read the guide', 'button')}</p>`)).join('')}
-  </ul></section>`;
+  return `<div class="wrap page-head"><h1>Education.</h1></div>
+  ${guides.map(guide => `<section class="wrap guide-index" aria-labelledby="guide-${escape(guide.lessons[0].id)}">
+    <h2 id="guide-${escape(guide.lessons[0].id)}">${escape(guide.title)}</h2>
+    <p class="byline">by ${escape(guide.author)}</p><p class="guide-intro">${escape(guide.description)}</p>
+    <ol class="chapter-list">${guide.lessons.map((lesson, i) => `<li id="${escape(lesson.id)}">
+      <span class="chapter-number" aria-hidden="true">${String(i+1).padStart(2,'0')}</span>
+      <a href="${escape(lessonUrl(guide, lesson))}">${escape(lesson.title)}</a>
+      <span class="chapter-time">${readMinutes(lessonBody(guide, lesson.id))} min read</span></li>`).join('')}</ol>
+  </section>`).join('')}`;
 }
-function guidePage(guide) {
-  const contents = guide.lessons.map(({id, title}) => `<li><a href="#${escape(id)}">${escape(title)}</a></li>`).join('');
-  const lessons = guide.lessons.map(({id,title}) => `<section class="lesson" id="${escape(id)}"><h2>${escape(title)}</h2>${lessonBody(guide,id)}</section>`).join('');
-  return `${heading(guide.title, 'by ' + guide.author, `<p>${link('/education','Back to Education')}</p>`)}
-  <div class="wrap reading"><nav class="contents" aria-labelledby="ct"><h2 id="ct">Contents</h2><ol>${contents}</ol></nav><div class="lessons">${lessons}</div></div>`;
+function lessonPage(guide, lesson, position) {
+  const body = lessonBody(guide, lesson.id).replace(/<(\/?)[hH]([34])>/g, (_, slash, level) => `<${slash}h${Number(level)-1}>`);
+  const adjacent = (offset, label) => {
+    const other = guide.lessons[position + offset];
+    return other ? `<p><span class="byline">${label}</span><br>${link(lessonUrl(guide, other), other.title)}</p>` : '';
+  };
+  return `<article class="wrap chapter">
+    <header class="chapter-head"><p>${link('/education', 'All chapters')}</p>
+      <p class="byline">${escape(guide.title)} · ${position+1} of ${guide.lessons.length}</p>
+      <h1>${escape(lesson.title)}</h1>
+      <p class="byline">by ${escape(guide.author)} · ${readMinutes(lessonBody(guide, lesson.id))} min read</p></header>
+    <div class="lesson" id="${escape(lesson.id)}">${body}</div>
+    <nav class="chapter-nav" aria-label="Other chapters">${adjacent(-1,'Previous')}${adjacent(1,'Next')}${position === guide.lessons.length-1 ? `<p>${link('/education','All chapters')}</p>` : ''}</nav>
+  </article>`;
 }
 
 function about(photos) {
@@ -99,7 +116,7 @@ function about(photos) {
   const roster = complete
     ? `<ul class="yearbook">${[...members].map(([name, roles]) => `<li>${photoImage(photos.board[name], 'photo portrait')}<h3>${escape(name)}</h3>${roles.map(role => `<p>${escape(role)}</p>`).join('')}</li>`).join('')}</ul>`
     : `<dl class="roster">${club.board.map(([names, role]) => `<div><dt>${escape(role)}</dt><dd>${escape(names)}</dd></div>`).join('')}</dl>`;
-  return `${heading('About us.', 'A little more about our community.', `<p class="actions">${link('/#join','Join CPC','button')} ${link(club.linkedin,'LinkedIn','button quiet')}</p>`)}
+  return `${heading('About us.', 'A little more about our community.', `<p class="actions">${link(club.linkedin,'LinkedIn','button quiet')}</p>`)}
     <section class="wrap"><h2 class="ruled">Our Core Values</h2>
       <ul class="values">${coreValues.map(([title, body]) => `<li><h3>${escape(title)}</h3><p>${escape(body)}</p></li>`).join('')}</ul>
       <p class="ack">The Cornell Poker Club acknowledges that poker is a game of skill that involves luck. We do not endorse any form of gambling.</p>
@@ -119,9 +136,9 @@ export const pages = {
   '/education': { title: 'Education', label: 'Education', render: education },
   '/sponsors': { title: 'Sponsors', label: 'Sponsors', render: sponsorPage },
   '/about': { title: 'About', label: 'About', render: about },
-  ...Object.fromEntries(guides.map(guide => [guide.url, {
-    title: guide.title, parent: '/education', render: () => guidePage(guide),
-  }])),
+  ...Object.fromEntries(guides.flatMap(guide => guide.lessons.map((lesson, position) => [lessonUrl(guide, lesson), {
+    title: lesson.title, parent: '/education', render: () => lessonPage(guide, lesson, position),
+  }]))),
 };
 const notFound = {
   title: 'Page not found',
@@ -143,7 +160,6 @@ export function renderPage(shell, route, {photos = approvedPhotos, wireframe = f
     navigation: navigation(route), main: page.render(photos),
     year: new Date().getFullYear(), email: escape(club.email), instagram: escape(club.instagram),
     externalIcon, robots: wireframe ? '<meta name="robots" content="noindex">' : '',
-    wireframeNote: wireframe ? '<aside class="wireframe-note">Wireframe only. The marked boxes show where approved club photos would go.</aside>' : '',
   };
   return shell.replace(/\{\{(\w+)\}\}/g, (_, key) => values[key]);
 }

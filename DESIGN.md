@@ -20,7 +20,7 @@ Do not bring back playing cards, poker tables, pixel art, casino styling or gene
 | --- | --- | --- |
 | Home | `/` | Home |
 | Education | `/education` | Education |
-| Guide | `/education/nlhe-fundamentals` | No. The Education tab is highlighted |
+| Strategy chapters | `/education/nlhe-fundamentals/{chapter}` | No. The Education tab is highlighted |
 | Sponsors | `/sponsors` | Sponsors |
 | About | `/about` | About |
 | Join CPC | `/#join` | Join CPC, in crimson, at the far right |
@@ -30,7 +30,7 @@ Do not bring back playing cards, poker tables, pixel art, casino styling or gene
 
 | Section | Anchor | Holds |
 | --- | --- | --- |
-| Welcome | | Headline, tagline, what the club is, Join CPC button |
+| Welcome | | Headline, tagline, what the club is |
 | General Body Meetings | `#events` | Day, time, room, what happens, Discord for updates |
 | Upcoming events | `#next-tournament` on the tournament | Next tournament |
 | Previous event results | | One results table per event |
@@ -46,6 +46,7 @@ Do not bring back playing cards, poker tables, pixel art, casino styling or gene
 | --- | --- |
 | `/events`, `/events/` | `/#events` |
 | `/play`, `/play/` | `/#join` |
+| `/education/nlhe-fundamentals` (with or without slash) | `/education` |
 
 - Use permanent redirects in `vercel.json`. The rules are in `source/vercel-redirects.json`.
 - The browser drops anything after `#` in the old link. So `/events#next-tournament` lands on `#events`, where the tournament is also in view, and `/play#faq-title` lands on `#join`, above the FAQs.
@@ -136,15 +137,17 @@ Every slot is optional. An empty slot adds nothing to the page.
 - The site collects nothing about members. Joining happens on Discord and Instagram.
 - Publish only names the club has approved.
 
-## 11. Education boundary
+## 11. Education
 
-The Education page and the guide take this design's type, colours and layout, and nothing else. Their words, lessons, order and addresses stay as they are. Kyle will brief an Education redesign separately. Until then, do not add lesson previews, new guides, progress tools or a new structure. That project can change this section.
+A printed-style table of contents on Education links directly to six strategy chapters, attributed to Kyle Chun. Each chapter has a focused, narrow reading column, estimated reading time, and plain previous/next links. The first chapter remains longer; the source lesson text has not yet been rewritten. The original guide address redirects to Education. No cards, illustrations, progress gates, or forced sequence.
+
+One Join CPC button stays in the masthead; the actual Discord and Instagram actions remain in the home Join section. No duplicate Join button in the hero, About, or footer.
 
 ## 12. Implementation and preview
 
 The real page templates use the club’s content and guide files directly. The
 local-only `npm run wireframe` mode shows labeled placeholders using the same
-layout. `npm run build` never emits placeholders or a wireframe notice; no
+layout, without a yellow banner. The preview retains a noindex marker. `npm run build` never emits placeholders; no
 photograph markup is emitted until approved photographs are provided in
 `photos.js`. Keep branding assets and font licenses unchanged.
 

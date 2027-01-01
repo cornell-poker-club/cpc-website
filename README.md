@@ -35,7 +35,8 @@ The production build excludes this mode and its graphics.
 | `vercel.json` | Vercel build settings and security headers |
 
 The routes are `/`, `/education`, `/sponsors`, and `/about`,
-plus one per guide, such as `/education/nlhe-fundamentals`. Unknown addresses show the 404 page.
+plus one per lesson, such as `/education/nlhe-fundamentals/preflop`. Unknown addresses show the 404 page.
+The original guide address redirects to Education, where all six chapter links are listed.
 The old `/events` and `/play` addresses redirect to the homepage’s `#events` and `#join` sections.
 
 When an upcoming tournament is announced, set `club.nextTournament` in `content.js`. The consolidated homepage uses that record. Only `title` is needed; missing details show as TBA. Set its
@@ -49,12 +50,13 @@ stays in normal page flow.
 
 ## Education guides
 
-`/education` shows one row per guide, and each guide has its own page. Both are built from the
-`guides` list in `education.js`. Guide pages stay out of the top navigation.
+`/education` lists each guide’s chapters directly, with estimated reading times at 200 words/minute.
+Each chapter has its own reading page and previous/next links. All pages are built from the
+`guides` list in `education.js`; chapters stay out of the top navigation.
 
 To edit a guide, open its folder, such as `education/nlhe-fundamentals/`. Each lesson is one HTML
-file; save it and refresh. Use `<h3>` for topics and `<h4>` for subtopics. The page adds each
-lesson title as an `<h2>`. Put each `<table>` inside `<div class="table-wrap">` so it can scroll on
+file; save it and refresh. Use `<h3>` for topics and `<h4>` for subtopics in the stored source.
+The single-chapter page renders those as `<h2>` and `<h3>` below its `<h1>` title. Put each `<table>` inside `<div class="table-wrap">` so it can scroll on
 phones. In the NLHE guide, a jargon term is bold only where it first appears, and the jargon list
 is the last lesson.
 
@@ -65,11 +67,11 @@ images from other sites, inline styles, and inline scripts.
 
 To add a guide:
 
-1. Add an entry to `guides` with its `title`, `author`, `url`, and `lessons`. Start the `url` with
+1. Add an entry to `guides` with its `title`, `author`, `description`, `url`, and `lessons`. Start the `url` with
    `/education/`.
 2. Create the folder that matches the `url`, such as `education/my-guide/` for
    `/education/my-guide`.
-3. Add one HTML file per lesson, named after the lesson's `id`. The `id` is also its link anchor.
+3. Add one HTML file per lesson, named after the lesson's `id`. The `id` is its URL suffix and link anchor.
 4. Restart the server and run `npm run check`.
 
 ## Build and deploy

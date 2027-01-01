@@ -26,3 +26,11 @@ placeholder-free. Leadership approval still precedes any publication.
 
 Run `npm run wireframe` for the photo-layout preview. Run `npm run preview`
 for the production-like build with no placeholder photographs.
+
+## January 1 education and navigation cleanup
+
+The six original lesson files are unchanged. The new separate chapter pages, author,
+legacy guide redirect, single Join CPC action, noindex wireframe and production
+separation passed the full build and routing checks. Chrome passed 40 viewport
+checks at 1440, 768, 390 and 320 pixels before the final index alignment refinement;
+full build checks passed again afterward. No publication.

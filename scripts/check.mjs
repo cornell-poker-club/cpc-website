@@ -4,7 +4,7 @@ import { once } from 'node:events';
 import { readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { club, sponsors } from '../content.js';
-import { guides } from '../education.js';
+import { guides, lessonBody } from '../education.js';
 import { escape, pages, renderPage } from '../pages.js';
 
 const count = (html, pattern) => (html.match(pattern) ?? []).length;
@@ -60,27 +60,39 @@ await assert.rejects(stat('dist/wireframe'), {code: 'ENOENT'});
 await assert.rejects(stat('dist/app.js'), {code: 'ENOENT'});
 
 const education = output.get('/education');
-assert.equal(count(education, /<li><h2>/g), guides.length, 'guide rows');
-for (const { title, author, url, lessons } of guides) {
-  const html = output.get(url);
-  assert.ok(education.includes(`href="${url}"`), `${url}: card link`);
-  assert.ok(education.includes(`<h2>${escape(title)}</h2>`), `${url}: card title`);
-  assert.ok(html.includes(`<h1>${escape(title)}</h1>`), `${url}: heading`);
-  assert.ok(html.includes(`<p class="standfirst">by ${escape(author)}</p>`), `${url}: author`);
-  assert.match(html, /<a href="\/education" aria-current="true">/, `${url}: active nav`);
-  assert.match(html, /<a class="link" href="\/education">/, `${url}: back link`);
-  for (const lesson of lessons) {
-    const entry = `<a href="#${lesson.id}">${escape(lesson.title)}</a>`;
-    assert.ok(html.includes(entry), `${lesson.id}: contents link`);
-    const heading = `id="${lesson.id}"><h2>${escape(lesson.title)}</h2>`;
-    assert.ok(html.includes(heading), `${lesson.id}: text`);
+assert.equal(count(education, /class="chapter-list"/g), guides.length);
+for (const guide of guides) {
+  assert.ok(education.includes(escape(guide.title)));
+  assert.ok(education.includes('by ' + escape(guide.author)));
+  for (const [index, lesson] of guide.lessons.entries()) {
+    const path = guide.url + '/' + lesson.id;
+    const html = output.get(path);
+    assert.ok(html, `${path}: built chapter`);
+    assert.ok(education.includes(`href="${path}"`), `${path}: index link`);
+    assert.ok(education.includes(`id="${lesson.id}"`), 'legacy chapter anchor');
+    assert.ok(html.includes(`<h1>${escape(lesson.title)}</h1>`));
+    assert.ok(html.includes('by ' + escape(guide.author)));
+    assert.match(html, /<a href="\/education" aria-current="true">/);
+    assert.match(html, /<a class="link" href="\/education">All chapters<\/a>/);
+    assert.equal(count(html, /class="lesson"/g), 1, 'one chapter per page');
+    const body = lessonBody(guide, lesson.id).replace(/<(\/?)[hH]([34])>/g, (_, slash, level) => `<${slash}h${Number(level)-1}>`);
+    assert.ok(html.includes(body), `${path}: original text preserved`);
+    for (const offset of [-1, 1]) {
+      const other = guide.lessons[index + offset];
+      if (other) assert.ok(html.includes(`href="${guide.url}/${other.id}"`), 'adjacent chapter link');
+    }
+    assert.equal(count(html, /<table>/g), count(html, /<div class="table-wrap">\s*<table>/g));
   }
-  assert.equal(count(html, /<table>/g), count(html, /<div class="table-wrap">\s*<table>/g),
-    `${url}: wrapped tables`);
 }
-
 const nlhe = guides.find(({ url }) => url === '/education/nlhe-fundamentals');
-assert.equal(nlhe.lessons.at(-1).id, 'jargon', 'NLHE guide: jargon list is last');
+assert.equal(nlhe.lessons.length, 6);
+assert.equal(nlhe.author, 'Kyle Chun');
+assert.equal(nlhe.lessons.at(-1).id, 'jargon', 'NLHE guide: glossary is last');
+for (const html of output.values()) {
+  assert.equal(count(html, />Join CPC<\/a>/g), 1, 'one sitewide Join CPC link');
+  assert.doesNotMatch(html, /<a href="\/#join">Join<\/a>/);
+  assert.doesNotMatch(html, /kylepunts/);
+}
 assert.equal(count(output.get('/sponsors'), /<li class="sponsor">/g), sponsors.length, 'sponsors');
 
 // Both pending and announced states retain the existing data contract.
@@ -101,7 +113,8 @@ assert.deepEqual(order, ['citadel.svg','hrt.svg','jane-street.svg','polymarket.w
 const { photos: wirePhotos } = await import('./wireframe.mjs');
 const shell = await readFile('index.html', 'utf8');
 const preview = renderPage(shell, '/', {photos: wirePhotos, wireframe: true});
-assert.match(preview, /wireframe-note/);
+assert.doesNotMatch(preview, /wireframe-note/);
+assert.match(preview, /name="robots" content="noindex"/);
 assert.equal(count(preview, /src="\/wireframe\//g), 3);
 const aboutPreview = renderPage(shell, '/about', {photos: wirePhotos, wireframe: true});
 assert.equal(count(aboutPreview, /class="photo portrait"/g), 11);
@@ -131,7 +144,7 @@ for (const mode of [[], ['--dist'], ['--wireframe']]) {
       assert.equal(response.status, status, `server ${mode}: ${path}`);
       assert.match(response.headers.get('content-security-policy'), /default-src 'self'/, path);
     }
-    for (const [path, target] of [['/events','/#events'],['/events/','/#events'],['/play','/#join'],['/play/','/#join']]) {
+    for (const [path, target] of [['/events','/#events'],['/events/','/#events'],['/play','/#join'],['/play/','/#join'],['/education/nlhe-fundamentals','/education'],['/education/nlhe-fundamentals/','/education']]) {
       const response = await fetch(origin + path, { signal, redirect: 'manual' });
       assert.equal(response.status, 308);
       assert.equal(response.headers.get('location'), target);
@@ -139,7 +152,9 @@ for (const mode of [[], ['--dist'], ['--wireframe']]) {
     const wire = mode.includes('--wireframe');
     assert.equal((await fetch(origin + '/wireframe/home.svg', { signal })).status, wire ? 200 : 404);
     const html = await (await fetch(origin + '/', {signal})).text();
-    assert.equal(html.includes('wireframe-note'), wire);
+    assert.equal(html.includes('wireframe-note'), false);
+    assert.equal(html.includes('name="robots" content="noindex"'), wire);
+    for (const route of Object.keys(pages)) assert.equal((await fetch(origin + route, {signal})).status, 200);
     assert.equal(html.includes('src="/wireframe/home.svg"'), wire);
   } finally {
     server.kill();
