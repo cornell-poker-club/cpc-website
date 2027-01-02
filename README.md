@@ -107,3 +107,24 @@ Commons.
 
 [hrt]: https://commons.wikimedia.org/wiki/File:Hudson_River_Trading_Logo.svg
 [citadel]: https://commons.wikimedia.org/wiki/File:Citadel_LLC_Logo.svg
+
+## Historical event archive
+
+Previous event results on the homepage links to four restored Squarespace articles at
+`/events/<slug>`. The original titles, bylines, wording, formatting emphasis, photo placements, and captions
+have been retained. Three articles retain their original publication dates. The WSOP article's
+recorded 2019 publication date was erroneous: it describes Saturday, March 16, at Toni Morrison
+Hall (opened 2021), and six original CDN photographs contain March 16, 2024 timestamps.
+The recap therefore displays the confirmed event date, March 16, 2024, instead of inventing
+an unknown publication date. The other photos corroborate the 2024 Chess x Poker (May 10),
+2025 SIG High Roller (April 13), and 2024–25 season chronology. See [Cornell's venue history](https://conferenceservices.cornell.edu/conferences-and-events/venues/toni-morrison-multipurpose-room).
+Photos are self-contained under
+`assets/recaps/`; personal image metadata is excluded. The original CDN copies and extracted
+source data are retained in the ignored local archive directory, not deployed. `recaps.js`
+lists metadata and content hashes; `recaps/*.html` contains the article body. The test suite
+verifies each original-text fingerprint and every published photo hash. Historical accounts are
+not represented as present sponsorships or current tournament terms.
+
+Photo spreads use natural-aspect-ratio editorial rows and single-column mobile layouts;
+original images are not cropped or reordered. Original suit and medal characters remain in
+the article text with local, accessible matte SVG presentation.

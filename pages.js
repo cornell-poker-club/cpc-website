@@ -1,6 +1,7 @@
 import { club, sponsors, coreValues, faqs } from './content.js';
 import { guides, lessonBody } from './education.js';
 import { photos as approvedPhotos } from './photos.js';
+import { recaps, recapBody } from './recaps.js';
 
 export const escape = value => String(value).replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -26,6 +27,29 @@ function figure(photo, cls = '') {
 }
 function gallery(list, label, cls = '') {
   return list.length ? `<section class="wrap photos n${list.length}${cls}" aria-label="${label}">${list.map(p => figure(p)).join('')}</section>` : '';
+}
+
+function archiveDate(recap) {
+  const date = new Intl.DateTimeFormat('en-US', {month:'long', day:'numeric', year:'numeric', timeZone:'UTC'})
+    .format(new Date(recap.date + 'T12:00:00Z'));
+  return recap.dateKind === 'event' ? `Event held ${date}` : date;
+}
+function recapList() {
+  return `<section class="recap-index" aria-label="Archived event recaps">
+    <ul>${recaps.map(recap => `<li><div><h3>${link('/events/' + recap.slug, recap.title)}</h3>
+    <p class="byline"><time datetime="${recap.date}">${archiveDate(recap)}</time> · ${escape(recap.author)}</p></div></li>`).join('')}</ul>
+  </section>`;
+}
+function recapPage(recap) {
+  return `<article class="wrap chapter recap">
+    <header class="chapter-head">
+      <p>${link('/#res', 'Back to previous event results')}</p>
+      <h1>${escape(recap.title)}</h1>
+      <p class="byline"><time datetime="${recap.date}">${archiveDate(recap)}</time> · Written by ${escape(recap.author)}</p>
+    </header>
+    <div class="recap-body">${recapBody(recap)}</div>
+    <p class="recap-return">${link('/#res', 'Back to previous event results')}</p>
+  </article>`;
 }
 
 function tournament() {
@@ -67,7 +91,7 @@ function home(photos) {
     <div><h3>Join E-Board</h3><p>Help bring our meetings, tournaments, and community to life.</p>${applications}</div></div></section>
   <section class="wrap" aria-labelledby="up"><h2 id="up" class="ruled">Upcoming events</h2>${tournament()}</section>
   ${gallery(photos.events, 'Event photographs')}
-  <section class="wrap" aria-labelledby="res"><h2 id="res" class="ruled">Previous event results</h2>${club.results.map(result).join('')}</section>
+  <section class="wrap" aria-labelledby="res"><h2 id="res" class="ruled">Previous event results</h2>${club.results.map(result).join('')}${recapList()}</section>
   <section class="wrap" aria-labelledby="faq-title"><h2 id="faq-title" class="ruled">FAQs</h2><div class="faqs">
     ${questions}
   </div></section>`;
@@ -146,6 +170,7 @@ export const pages = {
   '/education': { title: 'Education', label: 'Education', render: education },
   '/sponsors': { title: 'Sponsors', label: 'Sponsors', render: sponsorPage },
   '/about': { title: 'About', label: 'About', render: about },
+  ...Object.fromEntries(recaps.map(recap => ['/events/' + recap.slug, { title: recap.title, parent: '/', render: () => recapPage(recap) }])),
   ...Object.fromEntries(guides.flatMap(guide => guide.lessons.map((lesson, position) => [lessonUrl(guide, lesson), {
     title: lesson.title, parent: '/education', render: () => lessonPage(guide, lesson, position),
   }]))),

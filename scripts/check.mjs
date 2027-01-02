@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { readFile, stat, mkdtemp, writeFile, symlink, rm } from 'node:fs/promises';
@@ -9,6 +10,7 @@ import { club, sponsors } from '../content.js';
 import { photos as approvedPhotos } from '../photos.js';
 import { guides, lessonBody } from '../education.js';
 import { escape, pages, renderPage } from '../pages.js';
+import { recaps, recapBody } from '../recaps.js';
 
 const count = (html, pattern) => (html.match(pattern) ?? []).length;
 
@@ -52,9 +54,10 @@ assert.equal(count(home, /Any player, any stake\./g), 1, 'approved figurative mo
 assert.doesNotMatch(home.replace('Any player, any stake.', ''), /payout|\bstakes?\b|\$\d|\d+NL\b/i);
 for (const id of ['events', 'next-tournament', 'join', 'faq-title']) assert.ok(home.includes(`id="${id}"`));
 assert.match(home, /Tournament details TBA\./);
+assert.doesNotMatch(home, /From the archive/);
 for (const html of output.values()) {
   assert.doesNotMatch(html, /wireframe-note|src="\/wireframe\/|<script|name="robots" content="noindex"/);
-  assert.doesNotMatch(html, /href="\/(?:events|play)(?:[/"#])/);
+  assert.doesNotMatch(html, /href="\/(?:events|play)(?:["#]|\/["#])/);
   assert.doesNotMatch(html, /<form|<iframe/);
 }
 assert.equal(count(home, /class="photo(?: |")/g), 1 + approvedPhotos.events.length);
@@ -68,6 +71,44 @@ assert.equal(count(about, /class="photo(?: |")/g), 9 + approvedPhotos.gallery.le
 await assert.rejects(stat('dist/assets/photos/bryan-da-silva.webp'), {code: 'ENOENT'});
 await assert.rejects(stat('dist/wireframe'), {code: 'ENOENT'});
 await assert.rejects(stat('dist/app.js'), {code: 'ENOENT'});
+
+// Archive body wording and captions are preserved exactly, with local photo assets.
+assert.deepEqual(recaps.map(r => [r.slug, r.author, r.date, r.images.length]), [
+  ['season-recap-2024-2025', 'Ian Yang', '2025-07-04', 29],
+  ['cornell-sig-high-roller-2025', 'Ian Yang', '2025-04-24', 3],
+  ['chessxpoker', 'Kimmy Liu', '2024-06-23', 11],
+  ['cornell-wsop-2024', 'Kimmy Liu', '2024-03-16', 7],
+]);
+const digest = value => createHash('sha256').update(value).digest('hex');
+for (const recap of recaps) {
+  const route = '/events/' + recap.slug;
+  const page = output.get(route);
+  assert.ok(home.includes(`href="${route}"`));
+  assert.ok(page.includes(`<h1>${escape(recap.title)}</h1>`));
+  assert.ok(page.includes(`Written by ${recap.author}`));
+  assert.ok(page.includes(`datetime="${recap.date}"`));
+  assert.doesNotMatch(page, /Original article, author credit|original archive lists/);
+  if (recap.slug === 'cornell-wsop-2024') {
+    assert.equal(recap.dateKind, 'event');
+    assert.ok(page.includes('Event held March 16, 2024'));
+    assert.ok(home.includes('Event held March 16, 2024'));
+  }
+  const body = recapBody(recap);
+  assert.ok(page.includes(body), route + ': original body');
+  assert.equal(digest(body.replace(/<[^>]*>/g, '')), recap.textSha256, route + ': exact archival text');
+  assert.equal(count(body, /<img\b/g), recap.images.length);
+  assert.deepEqual([...body.matchAll(/<img\s+src="([^"]+)"/g)].map(m => m[1]), recap.images.map(i => i.src));
+  const originalGlyphs = body.replace(/<[^>]*>/g, '').match(/[♥❤♠♣♦]\uFE0F?|🏆|🥈|🥉/gu) ?? [];
+  assert.equal(count(body, /class="recap-icon recap-icon-/g), originalGlyphs.length);
+  for (const icon of body.matchAll(/class="recap-icon recap-icon-([a-z]+)" role="img" aria-label="[^"]+"/g)) {
+    await stat(`dist/assets/recap-icons/${icon[1]}.svg`);
+  }
+  assert.doesNotMatch(body, /data-photo=|squarespace-cdn|<script|<iframe/);
+  for (const image of recap.images) {
+    assert.ok(body.includes(`src="${image.src}"`), image.src);
+    assert.equal(digest(await readFile('dist' + image.src)), image.sha256, image.src);
+  }
+}
 
 const education = output.get('/education');
 assert.match(education, /Various strategy guides authored by experienced players\./);

@@ -169,3 +169,59 @@ footer { padding: 1.75rem var(--edge); background: var(--ink); color: var(--pape
 
 @media (max-width: 700px) { .community-grid > div + div { padding: 1.25rem 0 0; border-left: 0; border-top: 1px solid var(--rule); } }
 @media (max-width: 450px) { .lesson-index ul { grid-template-columns: 1fr; } }
+
+/* Recaps: an editorial reading measure, with uncropped photographic spreads. */
+.recap-index { margin-top: 1.75rem; }
+.recap-index ul { list-style: none; margin: 0; padding: 0; }
+.recap-index li { border-top: 1px solid var(--rule); padding-block: .9rem; }
+.recap-index li:last-child { border-bottom: 1px solid var(--rule); }
+.recap-index h3 { margin: 0 0 .2rem; font: 650 clamp(1.1rem,2vw,1.35rem)/1.45 Besley, Georgia, serif; }
+.recap-index .byline { margin: 0; }
+.recap { max-width: 64rem; }
+.recap .chapter-head, .recap-return { max-width: 43rem; margin-inline: auto; }
+.recap-body { padding-top: 1.5rem; overflow-wrap: anywhere; }
+.recap-body > :not(.recap-gallery) { max-width: 43rem; margin-inline: auto; }
+.recap-body p, .recap-body ol, .recap-body ul { line-height: 1.75; margin-bottom: 1rem; }
+.recap-body h2 { margin-block: 2.5rem 1rem; }
+.recap-body h2 strong { font-weight: inherit; }
+.recap-body ol, .recap-body ul { padding-left: 1.5rem; }
+.recap-body ol { list-style: decimal; }.recap-body ul { list-style: disc; }
+.recap-body li p { margin-bottom: .4rem; }
+.recap-body hr { border: 0; border-top: 1px solid var(--rule); margin-block: 2.5rem; }
+.recap-body figure { min-width: 0; }
+.recap-body img { width: 100%; height: auto; display: block; outline: 1px solid var(--rule); outline-offset: -1px; }
+.recap-body figcaption { color: var(--soft); font-size: .875rem; margin-top: .55rem; line-height: 1.5; }
+.recap-body figcaption p { margin: 0 0 .3rem; line-height: inherit; }
+.recap-body > .recap-single { margin-block: 2rem; }
+.recap-body > .recap-portrait { max-width: 27rem; }
+.recap-body > .recap-square { max-width: 35rem; }
+.recap-gallery { display: grid; gap: 1.25rem; margin-block: 2rem; }
+.recap-row { display: flex; align-items: start; gap: .875rem; }
+.recap-row figure { margin: 0; flex: 1 1 0; }
+/* Proportional row widths keep natural photo edges aligned without cropping. */
+.recap-row .recap-r1000 { flex-grow: 1.0; }
+.recap-row .recap-r1055 { flex-grow: 1.055; }
+.recap-row .recap-r1333 { flex-grow: 1.333; }
+.recap-row .recap-r1500 { flex-grow: 1.5; }
+.recap-row .recap-r1630 { flex-grow: 1.63; }
+.recap-row .recap-r667 { flex-grow: 0.667; }
+.recap-row .recap-r750 { flex-grow: 0.75; }
+.recap-row .recap-r803 { flex-grow: 0.803; }
+.recap-row .recap-r987 { flex-grow: 0.987; }
+.recap-return { padding-block: 1.5rem; border-top: 1px solid var(--rule); }
+.recap-icon { display: inline-block; width: 1em; height: 1em; vertical-align: -.12em; color: transparent; text-indent: -9999px; background-size: contain; background-position: center; background-repeat: no-repeat; overflow: hidden; white-space: nowrap; }
+.recap-icon-heart { background-image: url(/assets/recap-icons/heart.svg); }
+.recap-icon-diamond { background-image: url(/assets/recap-icons/diamond.svg); }
+.recap-icon-spade { background-image: url(/assets/recap-icons/spade.svg); }
+.recap-icon-club { background-image: url(/assets/recap-icons/club.svg); }
+.recap-icon-trophy { background-image: url(/assets/recap-icons/trophy.svg); }
+.recap-icon-silver { background-image: url(/assets/recap-icons/silver.svg); }
+.recap-icon-bronze { background-image: url(/assets/recap-icons/bronze.svg); }
+@media (max-width: 560px) {
+  .recap-gallery { gap: 1rem; margin-block: 1.5rem; }
+  .recap-row { flex-direction: column; align-items: stretch; gap: 1rem; }
+  .recap-row figure { flex: none; width: 100%; max-width: 27rem; margin-inline: auto; }
+}
+@media (forced-colors: active), print {
+  .recap-icon { color: inherit; background-image: none; text-indent: 0; width: auto; height: auto; overflow: visible; }
+}
