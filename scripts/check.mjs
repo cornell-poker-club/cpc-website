@@ -54,6 +54,7 @@ assert.equal(count(home, /Any player, any stake\./g), 1, 'approved figurative mo
 assert.doesNotMatch(home.replace('Any player, any stake.', ''), /payout|\bstakes?\b|\$\d|\d+NL\b/i);
 for (const id of ['events', 'next-tournament', 'join', 'faq-title']) assert.ok(home.includes(`id="${id}"`));
 assert.match(home, /Tournament details TBA\./);
+assert.doesNotMatch(home, /From the archive/);
 for (const html of output.values()) {
   assert.doesNotMatch(html, /wireframe-note|src="\/wireframe\/|<script|name="robots" content="noindex"/);
   assert.doesNotMatch(html, /href="\/(?:events|play)(?:["#]|\/["#])/);
@@ -96,6 +97,12 @@ for (const recap of recaps) {
   assert.ok(page.includes(body), route + ': original body');
   assert.equal(digest(body.replace(/<[^>]*>/g, '')), recap.textSha256, route + ': exact archival text');
   assert.equal(count(body, /<img\b/g), recap.images.length);
+  assert.deepEqual([...body.matchAll(/<img\s+src="([^"]+)"/g)].map(m => m[1]), recap.images.map(i => i.src));
+  const originalGlyphs = body.replace(/<[^>]*>/g, '').match(/[♥❤♠♣♦]\uFE0F?|🏆|🥈|🥉/gu) ?? [];
+  assert.equal(count(body, /class="recap-icon recap-icon-/g), originalGlyphs.length);
+  for (const icon of body.matchAll(/class="recap-icon recap-icon-([a-z]+)" role="img" aria-label="[^"]+"/g)) {
+    await stat(`dist/assets/recap-icons/${icon[1]}.svg`);
+  }
   assert.doesNotMatch(body, /data-photo=|squarespace-cdn|<script|<iframe/);
   for (const image of recap.images) {
     assert.ok(body.includes(`src="${image.src}"`), image.src);

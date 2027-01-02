@@ -36,8 +36,7 @@ function archiveDate(recap) {
 }
 function recapList() {
   return `<section class="recap-index" aria-label="Archived event recaps">
-    <h3>From the archive</h3>
-    <ul>${recaps.map(recap => `<li><div><h4>${link('/events/' + recap.slug, recap.title)}</h4>
+    <ul>${recaps.map(recap => `<li><div><h3>${link('/events/' + recap.slug, recap.title)}</h3>
     <p class="byline"><time datetime="${recap.date}">${archiveDate(recap)}</time> · ${escape(recap.author)}</p></div></li>`).join('')}</ul>
   </section>`;
 }

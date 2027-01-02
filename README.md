@@ -124,3 +124,7 @@ source data are retained in the ignored local archive directory, not deployed. `
 lists metadata and content hashes; `recaps/*.html` contains the article body. The test suite
 verifies each original-text fingerprint and every published photo hash. Historical accounts are
 not represented as present sponsorships or current tournament terms.
+
+Photo spreads use natural-aspect-ratio editorial rows and single-column mobile layouts;
+original images are not cropped or reordered. Original suit and medal characters remain in
+the article text with local, accessible matte SVG presentation.
