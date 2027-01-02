@@ -169,3 +169,29 @@ footer { padding: 1.75rem var(--edge); background: var(--ink); color: var(--pape
 
 @media (max-width: 700px) { .community-grid > div + div { padding: 1.25rem 0 0; border-left: 0; border-top: 1px solid var(--rule); } }
 @media (max-width: 450px) { .lesson-index ul { grid-template-columns: 1fr; } }
+
+/* Historical recaps use the same editorial reading width and uncropped photographs. */
+.recap-index { margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); }
+.recap-index h3 { margin-bottom: .75rem; }
+.recap-index ul { list-style: none; margin: 0; padding: 0; }
+.recap-index li { border-top: 1px solid var(--rule); padding-block: .9rem; }
+.recap-index li:last-child { border-bottom: 1px solid var(--rule); }
+.recap-index h4 { margin: 0 0 .2rem; font: 650 clamp(1.1rem,2vw,1.35rem)/1.45 Besley, Georgia, serif; }
+.recap-index .byline { margin: 0; }
+.recap { max-width: 50rem; }
+.recap-body { padding-top: 1.5rem; overflow-wrap: anywhere; }
+.recap-body p, .recap-body ol, .recap-body ul { line-height: 1.75; margin-bottom: 1rem; }
+.recap-body h2 { margin: 2rem 0 1rem; }
+.recap-body h2 strong { font-weight: inherit; }
+.recap-body ol, .recap-body ul { padding-left: 1.5rem; }
+.recap-body ol { list-style: decimal; }.recap-body ul { list-style: disc; }
+.recap-body li p { margin-bottom: .4rem; }
+.recap-body hr { border: 0; border-top: 1px solid var(--rule); margin: 2rem 0; }
+.recap-body figure { margin: 1.5rem 0; min-width: 0; }
+.recap-body img { width: 100%; height: auto; display: block; border: 1px solid var(--rule); }
+.recap-body figcaption { color: var(--soft); font-size: .875rem; margin-top: .5rem; line-height: 1.5; }
+.recap-body figcaption p { margin: 0 0 .3rem; line-height: inherit; }
+.recap-gallery { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; gap: 1rem; margin: 1.5rem 0; }
+.recap-gallery figure { margin: 0; }
+.recap-return { padding-block: 1.5rem; border-top: 1px solid var(--rule); }
+@media (max-width: 600px) { .recap-gallery { grid-template-columns: minmax(0,1fr); } }

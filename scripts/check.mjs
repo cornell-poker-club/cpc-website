@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { readFile, stat, mkdtemp, writeFile, symlink, rm } from 'node:fs/promises';
@@ -9,6 +10,7 @@ import { club, sponsors } from '../content.js';
 import { photos as approvedPhotos } from '../photos.js';
 import { guides, lessonBody } from '../education.js';
 import { escape, pages, renderPage } from '../pages.js';
+import { recaps, recapBody } from '../recaps.js';
 
 const count = (html, pattern) => (html.match(pattern) ?? []).length;
 
@@ -54,7 +56,7 @@ for (const id of ['events', 'next-tournament', 'join', 'faq-title']) assert.ok(h
 assert.match(home, /Tournament details TBA\./);
 for (const html of output.values()) {
   assert.doesNotMatch(html, /wireframe-note|src="\/wireframe\/|<script|name="robots" content="noindex"/);
-  assert.doesNotMatch(html, /href="\/(?:events|play)(?:[/"#])/);
+  assert.doesNotMatch(html, /href="\/(?:events|play)(?:["#]|\/["#])/);
   assert.doesNotMatch(html, /<form|<iframe/);
 }
 assert.equal(count(home, /class="photo(?: |")/g), 1 + approvedPhotos.events.length);
@@ -68,6 +70,32 @@ assert.equal(count(about, /class="photo(?: |")/g), 9 + approvedPhotos.gallery.le
 await assert.rejects(stat('dist/assets/photos/bryan-da-silva.webp'), {code: 'ENOENT'});
 await assert.rejects(stat('dist/wireframe'), {code: 'ENOENT'});
 await assert.rejects(stat('dist/app.js'), {code: 'ENOENT'});
+
+// Archive body wording and captions are preserved exactly, with local photo assets.
+assert.deepEqual(recaps.map(r => [r.slug, r.author, r.date, r.images.length]), [
+  ['season-recap-2024-2025', 'Ian Yang', '2025-07-04', 29],
+  ['cornell-sig-high-roller-2025', 'Ian Yang', '2025-04-24', 3],
+  ['chessxpoker', 'Kimmy Liu', '2024-06-23', 11],
+  ['cornell-wsop-2024', 'Kimmy Liu', '2019-05-28', 7],
+]);
+const digest = value => createHash('sha256').update(value).digest('hex');
+for (const recap of recaps) {
+  const route = '/events/' + recap.slug;
+  const page = output.get(route);
+  assert.ok(home.includes(`href="${route}"`));
+  assert.ok(page.includes(`<h1>${escape(recap.title)}</h1>`));
+  assert.ok(page.includes(`Written by ${recap.author}`));
+  assert.ok(page.includes(`datetime="${recap.date}"`));
+  const body = recapBody(recap);
+  assert.ok(page.includes(body), route + ': original body');
+  assert.equal(digest(body.replace(/<[^>]*>/g, '')), recap.textSha256, route + ': exact archival text');
+  assert.equal(count(body, /<img\b/g), recap.images.length);
+  assert.doesNotMatch(body, /data-photo=|squarespace-cdn|<script|<iframe/);
+  for (const image of recap.images) {
+    assert.ok(body.includes(`src="${image.src}"`), image.src);
+    assert.equal(digest(await readFile('dist' + image.src)), image.sha256, image.src);
+  }
+}
 
 const education = output.get('/education');
 assert.match(education, /Various strategy guides authored by experienced players\./);

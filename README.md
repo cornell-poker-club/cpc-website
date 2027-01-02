@@ -107,3 +107,15 @@ Commons.
 
 [hrt]: https://commons.wikimedia.org/wiki/File:Hudson_River_Trading_Logo.svg
 [citadel]: https://commons.wikimedia.org/wiki/File:Citadel_LLC_Logo.svg
+
+## Historical event archive
+
+Previous event results on the homepage links to four restored Squarespace articles at
+`/events/<slug>`. The original titles, bylines, archive dates, wording, formatting emphasis,
+photo placements, and captions have been retained. The 2024 WSOP article retains the recorded
+2019 publication date with a separate clarification. Photos are self-contained under
+`assets/recaps/`; personal image metadata is excluded. The original CDN copies and extracted
+source data are retained in the ignored local archive directory, not deployed. `recaps.js`
+lists metadata and content hashes; `recaps/*.html` contains the article body. The test suite
+verifies each original-text fingerprint and every published photo hash. Historical accounts are
+not represented as present sponsorships or current tournament terms.
