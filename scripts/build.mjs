@@ -6,7 +6,7 @@ const shell = await readFile('index.html', 'utf8');
 // Clear generated output so removed pages and assets cannot survive a rebuild.
 await rm('dist', { recursive: true, force: true });
 await mkdir('dist');
-await Promise.all(['styles.css', 'app.js', 'assets'].map((path) =>
+await Promise.all(['styles.css', 'assets'].map((path) =>
   cp(path, join('dist', path), { recursive: true })));
 
 for (const route of Object.keys(pages)) {

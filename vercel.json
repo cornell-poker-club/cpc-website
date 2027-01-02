@@ -10,9 +10,47 @@
           "key": "Content-Security-Policy",
           "value": "default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
         },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "X-Content-Type-Options", "value": "nosniff" }
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/events",
+      "destination": "/#events",
+      "permanent": true
+    },
+    {
+      "source": "/events/",
+      "destination": "/#events",
+      "permanent": true
+    },
+    {
+      "source": "/play",
+      "destination": "/#join",
+      "permanent": true
+    },
+    {
+      "source": "/play/",
+      "destination": "/#join",
+      "permanent": true
+    },
+    {
+      "source": "/education/nlhe-fundamentals",
+      "destination": "/education",
+      "permanent": true
+    },
+    {
+      "source": "/education/nlhe-fundamentals/",
+      "destination": "/education",
+      "permanent": true
     }
   ]
 }
