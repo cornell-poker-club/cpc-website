@@ -1,4 +1,4 @@
-// The original text and dates are from the CPC Squarespace archive; no rewriting.
+// Article text and publication dates are from Squarespace except the corrected WSOP event date.
 import { readFileSync } from 'node:fs';
 
 export const recaps = [
@@ -205,7 +205,8 @@ export const recaps = [
     "title": "Cornell World Series of Poker!",
     "slug": "cornell-wsop-2024",
     "author": "Kimmy Liu",
-    "date": "2019-05-28",
+    "date": "2024-03-16",
+    "dateKind": "event",
     "textSha256": "f70c9b56d6e59421816bda326583e5898a5bae09cda9acf6f2bdeb2d6ae581fa",
     "images": [
       {

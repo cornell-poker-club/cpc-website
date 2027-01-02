@@ -111,9 +111,14 @@ Commons.
 ## Historical event archive
 
 Previous event results on the homepage links to four restored Squarespace articles at
-`/events/<slug>`. The original titles, bylines, archive dates, wording, formatting emphasis,
-photo placements, and captions have been retained. The 2024 WSOP article retains the recorded
-2019 publication date with a separate clarification. Photos are self-contained under
+`/events/<slug>`. The original titles, bylines, wording, formatting emphasis, photo placements, and captions
+have been retained. Three articles retain their original publication dates. The WSOP article's
+recorded 2019 publication date was erroneous: it describes Saturday, March 16, at Toni Morrison
+Hall (opened 2021), and six original CDN photographs contain March 16, 2024 timestamps.
+The recap therefore displays the confirmed event date, March 16, 2024, instead of inventing
+an unknown publication date. The other photos corroborate the 2024 Chess x Poker (May 10),
+2025 SIG High Roller (April 13), and 2024–25 season chronology. See [Cornell's venue history](https://conferenceservices.cornell.edu/conferences-and-events/venues/toni-morrison-multipurpose-room).
+Photos are self-contained under
 `assets/recaps/`; personal image metadata is excluded. The original CDN copies and extracted
 source data are retained in the ignored local archive directory, not deployed. `recaps.js`
 lists metadata and content hashes; `recaps/*.html` contains the article body. The test suite

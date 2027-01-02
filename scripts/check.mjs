@@ -76,7 +76,7 @@ assert.deepEqual(recaps.map(r => [r.slug, r.author, r.date, r.images.length]), [
   ['season-recap-2024-2025', 'Ian Yang', '2025-07-04', 29],
   ['cornell-sig-high-roller-2025', 'Ian Yang', '2025-04-24', 3],
   ['chessxpoker', 'Kimmy Liu', '2024-06-23', 11],
-  ['cornell-wsop-2024', 'Kimmy Liu', '2019-05-28', 7],
+  ['cornell-wsop-2024', 'Kimmy Liu', '2024-03-16', 7],
 ]);
 const digest = value => createHash('sha256').update(value).digest('hex');
 for (const recap of recaps) {
@@ -86,6 +86,12 @@ for (const recap of recaps) {
   assert.ok(page.includes(`<h1>${escape(recap.title)}</h1>`));
   assert.ok(page.includes(`Written by ${recap.author}`));
   assert.ok(page.includes(`datetime="${recap.date}"`));
+  assert.doesNotMatch(page, /Original article, author credit|original archive lists/);
+  if (recap.slug === 'cornell-wsop-2024') {
+    assert.equal(recap.dateKind, 'event');
+    assert.ok(page.includes('Event held March 16, 2024'));
+    assert.ok(home.includes('Event held March 16, 2024'));
+  }
   const body = recapBody(recap);
   assert.ok(page.includes(body), route + ': original body');
   assert.equal(digest(body.replace(/<[^>]*>/g, '')), recap.textSha256, route + ': exact archival text');

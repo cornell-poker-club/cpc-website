@@ -30,8 +30,9 @@ function gallery(list, label, cls = '') {
 }
 
 function archiveDate(recap) {
-  return new Intl.DateTimeFormat('en-US', {month:'long', day:'numeric', year:'numeric', timeZone:'UTC'})
+  const date = new Intl.DateTimeFormat('en-US', {month:'long', day:'numeric', year:'numeric', timeZone:'UTC'})
     .format(new Date(recap.date + 'T12:00:00Z'));
+  return recap.dateKind === 'event' ? `Event held ${date}` : date;
 }
 function recapList() {
   return `<section class="recap-index" aria-label="Archived event recaps">
@@ -46,8 +47,6 @@ function recapPage(recap) {
       <p>${link('/#res', 'Back to previous event results')}</p>
       <h1>${escape(recap.title)}</h1>
       <p class="byline"><time datetime="${recap.date}">${archiveDate(recap)}</time> · Written by ${escape(recap.author)}</p>
-      <p class="note">From the Cornell Poker Club archive. Original article, author credit and photographs preserved.</p>
-      ${recap.slug === 'cornell-wsop-2024' ? '<p class="note">The original archive lists this publication date; the article describes the 2024 event.</p>' : ''}
     </header>
     <div class="recap-body">${recapBody(recap)}</div>
     <p class="recap-return">${link('/#res', 'Back to previous event results')}</p>
