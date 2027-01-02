@@ -79,10 +79,11 @@ section { margin-top: clamp(3.25rem, 5.5vw, 4.75rem); }
 .with-photo { grid-template-rows: auto auto 1fr; } .with-photo .when { font-size: clamp(1.75rem, 3.1vw, 2.5rem); } .opening.with-photo + section { margin-top: clamp(2.25rem, 4vw, 3.25rem); }
 .with-photo .lead-photo { grid-column: 1 / 8; grid-row: 2 / 4; margin-top: 2.25rem; } .with-photo .invite { grid-column: 8 / -1; grid-row: 2; padding-right: 0; } .with-photo .notice { grid-column: 8 / -1; grid-row: 3; align-self: end; margin: 0; padding: 1.5rem 0 0; border-left: 0; border-top: 1px solid var(--rule); }
 
-/* One line per destination: name, what it is, where to go. */
-.directory { border-top: 3px solid var(--ink); }
-.directory li { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: .375rem 2rem; align-items: baseline; padding-block: 1.25rem; border-bottom: 1px solid var(--rule); }
-.directory li > :first-child { grid-column: span 5; } .directory li > :nth-child(2) { grid-column: span 4; } .directory li > :nth-child(3) { grid-column: span 3; } .directory p:last-child { text-align: right; }
+/* Join information follows the meeting, before event results. */
+.community-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.5rem 2rem; padding-top: 1.25rem; }
+.community-grid > div { display: grid; gap: .65rem; align-content: start; }
+.community-grid .actions { margin-top: .25rem; }
+.community-grid > div + div { padding-left: 2rem; border-left: 1px solid var(--rule); }
 .last { margin-top: auto !important; } :has(+ .last) { margin-bottom: clamp(3.25rem, 5.5vw, 4.75rem); }
 .band { padding-block: clamp(3rem, 5vw, 4.25rem); background: var(--stock); }
 .band .wrap { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.25rem 2rem; align-items: start; } .band h2 { font-size: clamp(1.75rem, 3.1vw, 2.5rem); grid-column: span 5; } .band h2 + div { grid-column: span 7; max-width: 38rem; display: grid; gap: 1rem; }
@@ -110,12 +111,17 @@ thead th { background: var(--stock); font-weight: 650; } tbody th { width: 6.5re
 .chapter { max-width: 42rem; padding-top: clamp(2rem, 5vw, 4rem); }
 .chapter-head { display: grid; gap: .7rem; padding-bottom: 1.8rem; border-bottom: 3px solid var(--ink); }
 .chapter-head h1 { font-size: clamp(2.25rem, 5vw, 3.5rem); }
-.lesson { padding-top: 1.75rem; }
+.lesson-index { padding: 1rem 0; border-bottom: 1px solid var(--rule); }
+.lesson-index > p { font-weight: 650; font-size: .875rem; margin-bottom: .4rem; }
+.lesson-index ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem 1.25rem; }
+.lesson-index a { display: inline-block; padding: .25rem 0; color: var(--crimson); text-underline-offset: .2em; font-size: .9375rem; }
+.lesson { padding-top: 1.75rem; font-variant-numeric: tabular-nums; }
 .lesson h2 { margin: 2.25rem 0 .75rem; } .lesson h2:first-child { margin-top: 0; }
 .lesson h3 { margin: 1.75rem 0 .375rem; font-size: 1.125rem; font-weight: 700; }
 .lesson p, .lesson ul, .lesson ol, .lesson .table-wrap, .lesson .card { margin-bottom: 1.125rem; line-height: 1.7; }
 .lesson ul, .lesson ol { padding-left: 1.375rem; } .lesson ul { list-style: disc; } .lesson ol { list-style: decimal; } .lesson li { margin-bottom: .5rem; }
-.lesson .card { padding: 1.125rem 1.375rem; background: var(--stock); font-weight: 600; } .lesson .card p { margin: 0; } .lesson tbody th { width: auto; color: inherit; }
+.lesson .card { padding: .85rem 1.125rem; background: var(--stock); border-left: 3px solid var(--crimson); font-weight: 600; font-variant-numeric: tabular-nums; }
+.lesson h3 + p { border-left: 2px solid var(--rule); padding-left: 1rem; } .lesson .card p { margin: 0; } .lesson tbody th { width: auto; color: inherit; }
 .chapter-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 2rem; border-top: 1px solid var(--rule); padding-block: 1.5rem; }
 @media (max-width: 450px) { .chapter-list li { grid-template-columns: 1.8rem minmax(0,1fr); gap: .2rem .65rem; } .chapter-time { grid-column: 2; } }
 
@@ -123,6 +129,9 @@ thead th { background: var(--stock); font-weight: 650; } tbody th { width: 6.5re
 .sponsor-wall { --logo-gap: clamp(.75rem, 2vw, 1.75rem); display: flex; flex-wrap: wrap; justify-content: center; gap: var(--logo-gap); }
 .sponsor-wall li { display: grid; flex: 0 1 calc((100% - 3 * var(--logo-gap)) / 4); min-height: clamp(3.6rem, 8vw, 6.5rem); padding: .45rem; place-items: center; }
 .sponsor-wall img { display: block; width: min(100%, 12rem); height: 3.5rem; object-fit: contain; }
+/* Optical balance within the existing unboxed sponsor wall. */
+.sponsor-wall img[src$="hrt.svg"] { width: min(100%, 10.5rem); }
+.sponsor-wall img[src$="pure-poker.svg"], .sponsor-wall img[src$="slowplay.webp"] { width: min(100%, 10rem); }
 
 .values { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.75rem 2.5rem; padding-top: 1.5rem; } .values li { display: grid; gap: .5rem; align-content: start; } .ack { max-width: 46rem; margin-top: 2rem; color: var(--soft); }
 .roster div { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 2rem; padding-block: .75rem; border-bottom: 1px solid var(--rule); } .roster dt { color: var(--soft); } .roster dd { font-weight: 650; }
@@ -131,12 +140,12 @@ summary::before { content: ""; position: absolute; top: 1.5625rem; left: 0; widt
 .lost { padding-block: clamp(3rem, 8vw, 7rem); gap: 1.5rem; } .lost h1 { font-size: clamp(2.75rem, 7.6vw, 6.25rem); }
 
 /* Optional photographs. These rules do nothing until a photograph is supplied. */
-figure { margin: 0; } .photo { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; } .portrait { aspect-ratio: 4 / 5; } figcaption { margin-top: .5rem; font-size: .9375rem; color: var(--soft); }
+figure { margin: 0; } .photo { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; } .portrait { aspect-ratio: 1; border-radius: 50%; } figcaption { margin-top: .5rem; font-size: .9375rem; color: var(--soft); }
 .at-top { object-position: top; } .at-bottom { object-position: bottom; }
 .photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; } .photos.n2, .photos.n4 { grid-template-columns: repeat(2, 1fr); } .photos.n1 { grid-template-columns: minmax(0, 49rem); }
 /* About: the first club photograph is large, the rest sit around it. Three, six or nine fill the grid exactly. */
 .collection:not(.n1, .n2, .n4) figure:first-child { grid-column: span 2; grid-row: span 2; display: grid; grid-template-rows: minmax(0, 1fr) auto; } .collection:not(.n1, .n2, .n4) figure:first-child .photo { height: 100%; aspect-ratio: auto; min-height: 0; }
-.yearbook { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2rem 1.5rem; padding-top: 1.75rem; } .yearbook h3 { margin-top: .75rem; font-size: 1.0625rem; } .yearbook p { font-size: .9375rem; line-height: 1.4; color: var(--soft); }
+.yearbook { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2rem 1.5rem; padding-top: 1.75rem; } .portrait-initials { display: grid; place-items: center; width: 100%; background: var(--stock); color: var(--soft); border: 1px solid var(--rule); font: 650 clamp(1.5rem, 3vw, 2.5rem) Besley, Georgia, serif; } .yearbook h3 { margin-top: .75rem; font-size: 1.0625rem; } .yearbook p { font-size: .9375rem; line-height: 1.4; color: var(--soft); }
 
 footer { padding: 1.75rem var(--edge); background: var(--ink); color: var(--paper); }
 .foot-top, .legal { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .25rem 2rem; } .foot-brand { font-size: 1.3125rem; font-weight: 650; text-decoration: none; }
@@ -149,11 +158,14 @@ footer { padding: 1.75rem var(--edge); background: var(--ink); color: var(--pape
 @media (max-width: 700px) {
   .brand { padding-block: .75rem; } .brand img { width: 48px; height: 48px; }
   .tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(33.33% - 1px, 6.5rem), 1fr)); padding: 0; } .tabs a, .tabs a:first-child, .tabs .nav-join { justify-content: center; min-height: 2.625rem; margin: 0; padding: .375rem .25rem; border: 0; border-right: 1px solid var(--seam); } .tabs a:nth-child(-n+3) { border-bottom: 1px solid var(--seam); } .tabs a:nth-child(3n), .tabs .nav-join { border-right: 0; } .tabs .nav-join { grid-column: span 2; }
-  .opening, .directory li, .next, .band .wrap, .result, .values, .roster div, .photos.n1, .photos.n2, .photos.n3 { grid-template-columns: minmax(0, 1fr); } .photos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-  .opening > *, .directory li > *, .next > *, .band .wrap > *, .result > *, .roster dt, .roster dd, .opening.with-photo > * { grid-column: 1 / -1 !important; }
+  .opening, .community-grid, .next, .band .wrap, .result, .values, .roster div, .photos.n1, .photos.n2, .photos.n3 { grid-template-columns: minmax(0, 1fr); } .photos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .opening > *, .next > *, .band .wrap > *, .result > *, .roster dt, .roster dd, .opening.with-photo > * { grid-column: 1 / -1 !important; }
   .opening h1 { font-size: clamp(2rem, 12.4cqi, 4.5rem); white-space: normal; } .with-photo { grid-template-rows: none; } .opening.with-photo > * { grid-row: auto; }
   .invite { padding-block: 1.5rem; gap: 1.25rem; } .notice, .with-photo .notice { margin: 0; padding: 1.25rem 0 1.5rem; border-top: 1px solid var(--rule); } .with-photo .lead-photo { margin: .5rem 0 1rem; } .lead-photo .photo { height: auto; aspect-ratio: 3 / 2; contain: none; }
-  .directory p:last-child, .next > :nth-child(3) { text-align: left; } .collection:not(.n1, .n2, .n4) figure:first-child { grid-row: auto; } .collection:not(.n1, .n2, .n4) figure:first-child .photo { height: auto; aspect-ratio: 3 / 2; } .photos.collection.n3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .collection:not(.n2, .n4) figure:last-child:nth-child(2n) { grid-column: span 2; } .yearbook { grid-template-columns: repeat(2, 1fr); }
+  .next > :nth-child(3) { text-align: left; } .collection:not(.n1, .n2, .n4) figure:first-child { grid-row: auto; } .collection:not(.n1, .n2, .n4) figure:first-child .photo { height: auto; aspect-ratio: 3 / 2; } .photos.collection.n3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .collection:not(.n2, .n4) figure:last-child:nth-child(2n) { grid-column: span 2; } .yearbook { grid-template-columns: repeat(2, 1fr); }
   .sponsor-wall li { flex-basis: calc((100% - var(--logo-gap)) / 2); min-height: 5rem; } .sponsor-wall img { height: 2.8rem; } .legal { grid-template-columns: 1fr; } .legal p { grid-row: auto; } .legal a { justify-self: start; }
 }
 @media (max-width: 350px) { .tabs a { font-size: .9375rem; } .brand { gap: .625rem; font-size: 1.3125rem; } .page-head h1 { font-size: 2.25rem; } }
+
+@media (max-width: 700px) { .community-grid > div + div { padding: 1.25rem 0 0; border-left: 0; border-top: 1px solid var(--rule); } }
+@media (max-width: 450px) { .lesson-index ul { grid-template-columns: 1fr; } }

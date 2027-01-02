@@ -4,6 +4,6 @@
 export const photos = {
   home: null,       // one landscape photograph. 3:2 on phones. About 6:5 beside the text on wider screens, so the sides are cropped
   events: [],       // one to three landscape photographs on Home, between Upcoming events and the results, cropped to 3:2
-  board: {},        // one portrait per member, keyed by name, cropped to 4:5. Used only when every member has one
+  board: {},        // one portrait per member, keyed by name, cropped to a circle. Used only when every member has one
   gallery: [],      // any number of landscape photographs for About, cropped to 3:2
 };

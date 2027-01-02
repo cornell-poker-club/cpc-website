@@ -80,15 +80,15 @@ The lowest text contrast is 7.2 to 1. Keep body text at 4.5 to 1 or better.
 ## 5. Layout
 
 - **Header and footer** run edge to edge, with the same 20 to 36 px margin on both sides.
-- **Content** is at most 1184 px wide, on a 12-column grid. On Home, the second column starts at column 6 in every section. With a lead photo, the welcome text starts at column 8 instead.
+- **Content** is at most 1184 px wide, on a 12-column grid. On Home, the welcome and meeting share the opening grid. With a lead photo, the welcome text starts at column 8 instead.
 - **Tabs** fill the navigation band from top to bottom and meet the masthead with no gap. The current tab is the colour of the page. Phones show two rows: Home, Education and Sponsors, then About and a double-width Join CPC.
-- **Layout changes** at 1000, 700 and 350 px.
+- **Layout changes** at 1000, 700, 450 and 350 px.
 
 ## 6. Components
 
 - **Meeting notice:** name, "All skill levels welcome", day and time in large crimson Besley, room and invitation. It appears once on the site.
-- **Row:** name, one or two sentences, then a link or status on the right. Used for the tournament, E-Board, Learn and guides.
-- **Tinted band:** the Join section on Home and the partnership line on Sponsors. One per page.
+- **Row:** name, one or two sentences, then a link or status on the right. Used for the tournament and guides.
+- **Join:** a compact community and E-Board section directly after the meeting; the Sponsors partnership retains its tinted band.
 - **Buttons:** one filled crimson button per section. An outlined button can sit beside it.
 - **Announced tournament:** its title replaces "Next tournament" and its description replaces the sentence. Date and location go on the right, with the Register button under them.
 - **Open E-Board applications:** the "Apply to the e-board" link replaces "Application dates & link TBA".
@@ -105,7 +105,7 @@ Every slot is optional. An empty slot adds nothing to the page.
 | --- | --- | --- | --- |
 | Lead photo | Home, beside the welcome and the meeting | Landscape. About 6:5 on wide screens, 3:2 on phones | 1 |
 | Event photos | Home, between Upcoming events and the results | 3:2 | 1 to 3 |
-| E-Board headshots | About | 4:5 | All 11 people or none. A partial set keeps the written list |
+| E-Board headshots | About | Circle (square crop) | All 11 people or none. A partial set keeps the written list |
 | Club collection | About, at the end | 3:2, the first shown large | Best with 3, 6 or 9 |
 
 - Use only photos the club supplied, and only when everyone recognisable has agreed to publication.

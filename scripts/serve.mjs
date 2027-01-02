@@ -3,10 +3,13 @@ import { readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { pages, renderPage } from '../pages.js';
 import * as wire from './wireframe.mjs';
+import { loadPhotoPreview } from './photo-preview.mjs';
 
 const built = process.argv.includes('--dist');
 const wireframe = process.argv.includes('--wireframe');
-if (built && wireframe) throw new Error('Wireframes are development-only.');
+const photoPreview = process.argv.includes('--photo-preview');
+if ([built, wireframe, photoPreview].filter(Boolean).length > 1) throw new Error('Preview modes are mutually exclusive.');
+const localPhotos = photoPreview ? await loadPhotoPreview('.local/photo-preview') : null;
 const port = Number(process.env.PORT || 4173);
 // Send the same headers as production.
 const { headers: [{ headers }], redirects } = JSON.parse(await readFile('vercel.json', 'utf8'));
@@ -26,6 +29,7 @@ function respond(req, res, status, body, type = 'text/plain; charset=utf-8') {
     ...siteHeaders,
     'Content-Type': type,
     'Cache-Control': 'no-store',
+    ...(photoPreview ? {'X-Robots-Tag': 'noindex, nofollow'} : {}),
   });
   res.end(req.method === 'HEAD' ? undefined : body);
 }
@@ -51,6 +55,10 @@ const server = http.createServer(async (req, res) => {
         return;
       }
     }
+    if (photoPreview && localPhotos.has(pathname)) {
+      respond(req, res, 200, await localPhotos.read(pathname), types['.webp']);
+      return;
+    }
     const route = pathname.replace(/\/$/, '') || '/';
     // Serve only the public routes and asset paths in either mode.
     const asset = pathname === '/styles.css' ||
@@ -64,7 +72,7 @@ const server = http.createServer(async (req, res) => {
     const found = Object.hasOwn(pages, route);
     const html = built
       ? await readFile(found ? join('dist', route.slice(1), 'index.html') : 'dist/404.html')
-      : renderPage(await readFile('index.html', 'utf8'), route, wireframe ? { photos: wire.photos, wireframe: true } : {});
+      : renderPage(await readFile('index.html', 'utf8'), route, wireframe ? { photos: wire.photos, wireframe: true } : photoPreview ? {photos: localPhotos.photos, photoPreview: true} : {});
     respond(req, res, found ? 200 : 404, html, types['.html']);
   } catch (error) {
     if (error.code !== 'ENOENT') console.error(error);

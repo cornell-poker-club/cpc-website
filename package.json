@@ -8,6 +8,7 @@
     "build": "node scripts/build.mjs",
     "check": "npm run build && node scripts/check.mjs",
     "preview": "npm run build && node scripts/serve.mjs --dist",
-    "wireframe": "node scripts/serve.mjs --wireframe"
+    "wireframe": "node scripts/serve.mjs --wireframe",
+    "photo-preview": "node scripts/serve.mjs --photo-preview"
   }
 }

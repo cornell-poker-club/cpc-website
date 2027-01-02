@@ -18,6 +18,14 @@ Set `PORT=3000` before the command to change it. For the local-only photo layout
 `npm run wireframe`. It uses the same templates with labeled placeholders, never real photos.
 The production build excludes this mode and its graphics.
 
+For reviewing candidate photographs locally, run `npm run photo-preview`. Place WebP files and
+`manifest.json` in the ignored `.local/photo-preview/` directory. The manifest follows the same
+photo structure as `photos.js`, using URLs `/preview-photos/<lowercase-slug>.webp`; optional
+`previewPartialBoard: true` permits initials for missing portraits. The server binds localhost,
+marks responses noindex, and serves only explicitly listed WebP files. Never commit the directory
+or copy it to production assets. Publication requires separate permission and approved `photos.js` entries.
+Restart the preview after manifest or template changes.
+
 | File | What to edit |
 | --- | --- |
 | `content.js` | Club links, meeting details, tournaments, officers, sponsors, core values, and FAQs |
@@ -51,7 +59,7 @@ stays in normal page flow.
 ## Education guides
 
 `/education` lists each guide’s chapters directly, with estimated reading times at 200 words/minute.
-Each strategy chapter has its own reading page and previous/next links. Single-page guides set `standalone: true` and contain one lesson; the reading page uses the guide URL. All pages are built from the
+Each strategy chapter has its own reading page and previous/next links. Pages with three or more topics have a compact in-page index generated from their topic headings. Single-page guides set `standalone: true` and contain one lesson; the reading page uses the guide URL. All pages are built from the
 `guides` list in `education.js`; chapters stay out of the top navigation.
 
 To edit a guide, open its folder, such as `education/nlhe-fundamentals/`. Each lesson is one HTML

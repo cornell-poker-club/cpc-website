@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { readFile, stat } from 'node:fs/promises';
+import { readFile, stat, mkdtemp, writeFile, symlink, rm } from 'node:fs/promises';
 import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { loadPhotoPreview } from './photo-preview.mjs';
 import { club, sponsors } from '../content.js';
 import { guides, lessonBody } from '../education.js';
 import { escape, pages, renderPage } from '../pages.js';
@@ -48,7 +50,7 @@ assert.equal(count(home, /Olin Hall 245/g), 1);
 assert.equal(count(home, /Any player, any stake\./g), 1, 'approved figurative motto');
 assert.doesNotMatch(home.replace('Any player, any stake.', ''), /payout|\bstakes?\b|\$\d|\d+NL\b/i);
 for (const id of ['events', 'next-tournament', 'join', 'faq-title']) assert.ok(home.includes(`id="${id}"`));
-assert.match(home, /Date, location, format, and registration information TBA\./);
+assert.match(home, /Tournament details TBA\./);
 for (const html of output.values()) {
   assert.doesNotMatch(html, /wireframe-note|src="\/wireframe\/|<script|name="robots" content="noindex"/);
   assert.doesNotMatch(html, /href="\/(?:events|play)(?:[/"#])/);
@@ -77,7 +79,12 @@ for (const guide of guides) {
     assert.match(html, /<a class="link" href="\/education">(?:All chapters|Back to Education)<\/a>/);
     assert.equal(count(html, /class="lesson"/g), 1, 'one chapter per page');
     const body = lessonBody(guide, lesson.id).replace(/<(\/?)[hH]([34])>/g, (_, slash, level) => `<${slash}h${Number(level)-1}>`);
-    assert.ok(html.includes(body), `${path}: source text matches`);
+    assert.ok(html.replace(/<h2 id="topic-\d+">/g, '<h2>').includes(body), `${path}: source text matches`);
+    const topics = [...html.matchAll(/<h2 id="(topic-\d+)">/g)];
+    if (topics.length >= 3) {
+      assert.equal(count(html, /class="lesson-index"/g), 1);
+      for (const [,id] of topics) assert.ok(html.includes(`href="#${id}"`));
+    }
     for (const offset of [-1, 1]) {
       const other = guide.lessons[index + offset];
       if (other) assert.ok(html.includes(`href="${guide.url}/${other.id}"`), 'adjacent chapter link');
@@ -100,6 +107,8 @@ for (const topic of ['Thinking in ranges', 'Equity, EV and pot odds', 'Equity re
 assert.match(core, /href="\/education\/quickstart"/);
 assert.ok(lessonBody(nlhe, 'fundamentals').replace(/<[^>]+>/g,' ').trim().split(/\s+/).length < 1400, 'short core chapter');
 assert.equal(count(home, /href="https:\/\/discord\.gg\/frE8aquvk4"/g), 1, 'one Discord link on Home');
+assert.ok(home.indexOf('id="join"') < home.indexOf('id="next-tournament"'));
+assert.equal(count(home, /Tournament details TBA\./g), 1);
 assert.equal(count(home, /Where are announcements\?/g), 0, 'announcement FAQ removed');
 assert.match(home, /Catch club announcements/);
 assert.match(home, /Come play, learn the rules, or just meet the club/);
@@ -137,6 +146,44 @@ const aboutPreview = renderPage(shell, '/about', {photos: wirePhotos, wireframe:
 assert.equal(count(aboutPreview, /class="photo portrait"/g), 11);
 assert.equal(count(aboutPreview, /src="\/wireframe\/club.svg"/g), 6);
 assert.match(renderPage(shell, '/about', {photos: {...wirePhotos, board: {'David Ma': wirePhotos.board['David Ma']}}}), /class="roster"/);
+
+// Local photo preview cannot expose unlisted files or affect production rendering.
+const photoRoot = await mkdtemp(join(tmpdir(), 'cpc-photo-check-'));
+try {
+  const sample = {src: '/preview-photos/david.webp', width: 100, height: 100, alt: 'David Ma'};
+  const manifest = {home: null, events: [], board: {'David Ma': sample}, gallery: [], previewPartialBoard: true};
+  const bytes = Buffer.from('synthetic bytes; no actual photo');
+  await writeFile(join(photoRoot, 'david.webp'), bytes);
+  await writeFile(join(photoRoot, 'unlisted.webp'), bytes);
+  const setManifest = data => writeFile(join(photoRoot, 'manifest.json'), JSON.stringify(data));
+  await setManifest(manifest);
+  const local = await loadPhotoPreview(photoRoot);
+  assert.deepEqual(await local.read(sample.src), bytes);
+  for (const url of ['/preview-photos/unlisted.webp', '/preview-photos/manifest.json', '/preview-photos/../secret.webp', '/preview-photos/%64avid.webp']) {
+    assert.equal(local.has(url), false);
+    await assert.rejects(local.read(url));
+  }
+  const partial = renderPage(shell, '/about', {photos: local.photos, photoPreview: true});
+  assert.match(partial, /name="robots" content="noindex"/);
+  assert.equal(count(partial, /class="photo portrait"/g), 1);
+  assert.equal(count(partial, /class="portrait portrait-initials" aria-hidden="true"/g), 10);
+  assert.match(partial, /<h3>Ron Lui<\/h3>/);
+  assert.match(renderPage(shell, '/about', {photos: local.photos}), /class="roster"/);
+  assert.doesNotMatch(output.get('/about'), /preview-photos|portrait-initials/);
+  await assert.rejects(stat('dist/preview-photos'), {code: 'ENOENT'});
+  for (const entry of [{...sample, src:'/preview-photos/../david.webp'}, {...sample, src:'/assets/david.webp'},
+    {...sample, width:0}, {...sample, alt:''}, {...sample, unexpected:true}]) {
+    await setManifest({...manifest, board: {'David Ma':entry}});
+    await assert.rejects(loadPhotoPreview(photoRoot));
+  }
+  await setManifest({...manifest, events:[null]});
+  await assert.rejects(loadPhotoPreview(photoRoot));
+  await rm(join(photoRoot,'david.webp'));
+  await symlink(join(photoRoot,'unlisted.webp'),join(photoRoot,'david.webp'));
+  await setManifest(manifest);
+  await assert.rejects(loadPhotoPreview(photoRoot));
+  await assert.rejects(local.read(sample.src));
+} finally { await rm(photoRoot, {recursive: true, force: true}); }
 
 // In all local modes, the local server must stay up, serve only public files, and send the
 // production headers.
