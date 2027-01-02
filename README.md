@@ -23,7 +23,7 @@ For reviewing candidate photographs locally, run `npm run photo-preview`. Place 
 photo structure as `photos.js`, using URLs `/preview-photos/<lowercase-slug>.webp`; optional
 `previewPartialBoard: true` permits initials for missing portraits. The server binds localhost,
 marks responses noindex, and serves only explicitly listed WebP files. Never commit the directory
-or copy it to production assets. Publication requires separate permission and approved `photos.js` entries.
+or copy it to production assets. Publish only explicitly approved, metadata-stripped copies through `assets/photos/` and `photos.js`.
 Restart the preview after manifest or template changes.
 
 | File | What to edit |
@@ -35,7 +35,7 @@ Restart the preview after manifest or template changes.
 | `index.html` | Shared header, navigation placement, and footer |
 | `styles.css` | All site styles, including colors, page width, and responsive layout |
 | `DESIGN.md` | Approved design rules and photography specifications |
-| `photos.js` | Optional approved photo metadata (empty until permission is confirmed) |
+| `photos.js` | Approved photo metadata; actual photo assets in `assets/photos/` |
 | `assets/fonts/` | Locally served fonts and SIL Open Font Licenses |
 | `assets/brands/` | Club and sponsor logos |
 | `assets/favicon.png` | Tab icon, exported from `assets/brands/cpc.webp` |
@@ -70,7 +70,7 @@ is the last lesson.
 
 Put approved images in `assets/` as SVG, WebP, or PNG files. For club photographs,
 follow DESIGN.md, remove location metadata, use descriptive alt text, and obtain
-permission from recognizable people. No analytics, forms, or external embeds are used. The security policy in `vercel.json` blocks
+permission from recognizable people. Ron and Bryan have approved initials tiles (RL and BVD) instead of headshots. No analytics, forms, or external embeds are used. The security policy in `vercel.json` blocks
 images from other sites, inline styles, and inline scripts.
 
 To add a guide:

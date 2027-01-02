@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { loadPhotoPreview } from './photo-preview.mjs';
 import { club, sponsors } from '../content.js';
+import { photos as approvedPhotos } from '../photos.js';
 import { guides, lessonBody } from '../education.js';
 import { escape, pages, renderPage } from '../pages.js';
 
@@ -56,8 +57,15 @@ for (const html of output.values()) {
   assert.doesNotMatch(html, /href="\/(?:events|play)(?:[/"#])/);
   assert.doesNotMatch(html, /<form|<iframe/);
 }
-assert.equal(count(home, /class="photo(?: |")/g), 0, 'no photo placeholders in build');
-assert.equal(count(output.get('/about'), /class="photo(?: |")/g), 0);
+assert.equal(count(home, /class="photo(?: |")/g), 1 + approvedPhotos.events.length);
+const about = output.get('/about');
+assert.equal(count(about, /class="photo portrait"/g), 9);
+assert.equal(count(about, /class="portrait portrait-initials"/g), 2);
+assert.match(about, /portrait-initials" aria-hidden="true">RL<\/div><h3>Ron Lui<\/h3>/);
+assert.match(about, /portrait-initials" aria-hidden="true">BVD<\/div><h3>Bryan Da Silva<\/h3>/);
+assert.doesNotMatch(about, /bryan-da-silva\.webp|preview-photos/);
+assert.equal(count(about, /class="photo(?: |")/g), 9 + approvedPhotos.gallery.length);
+await assert.rejects(stat('dist/assets/photos/bryan-da-silva.webp'), {code: 'ENOENT'});
 await assert.rejects(stat('dist/wireframe'), {code: 'ENOENT'});
 await assert.rejects(stat('dist/app.js'), {code: 'ENOENT'});
 
@@ -169,7 +177,7 @@ try {
   assert.equal(count(partial, /class="portrait portrait-initials" aria-hidden="true"/g), 10);
   assert.match(partial, /<h3>Ron Lui<\/h3>/);
   assert.match(renderPage(shell, '/about', {photos: local.photos}), /class="roster"/);
-  assert.doesNotMatch(output.get('/about'), /preview-photos|portrait-initials/);
+  assert.doesNotMatch(output.get('/about'), /preview-photos/);
   await assert.rejects(stat('dist/preview-photos'), {code: 'ENOENT'});
   for (const entry of [{...sample, src:'/preview-photos/../david.webp'}, {...sample, src:'/assets/david.webp'},
     {...sample, width:0}, {...sample, alt:''}, {...sample, unexpected:true}]) {

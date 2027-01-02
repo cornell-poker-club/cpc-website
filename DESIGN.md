@@ -105,12 +105,12 @@ Every slot is optional. An empty slot adds nothing to the page.
 | --- | --- | --- | --- |
 | Lead photo | Home, beside the welcome and the meeting | Landscape. About 6:5 on wide screens, 3:2 on phones | 1 |
 | Event photos | Home, between Upcoming events and the results | 3:2 | 1 to 3 |
-| E-Board headshots | About | Circle (square crop) | All 11 people or none. A partial set keeps the written list |
+| E-Board headshots | About | Circle (square crop) | All 11 people: approved headshots or explicit initials; otherwise written list |
 | Club collection | About, at the end | 3:2, the first shown large | Best with 3, 6 or 9 |
 
 - Use only photos the club supplied, and only when everyone recognisable has agreed to publication.
-- No generated photos, stock photos, or portraits taken from social media.
-- Supply 1800 px on the long side for the lead photo and 1200 px elsewhere. Save as WebP and remove location data.
+- No generated or stock photos. Club-approved profile photographs and official club-post photographs may be used with permission; otherwise use initials or omit the photo.
+- Aim for up to 1800 px on the long side for the lead photo and 1200 px elsewhere; do not upscale smaller source images. Save as WebP and remove location data.
 - Keep faces near the middle of the lead photo, because wide screens crop its sides.
 - On phones the lead photo comes after the meeting notice, so the time stays near the top.
 - Write a plain description of what each photo shows. Captions are optional.
@@ -150,7 +150,7 @@ The real page templates use the club’s content and guide files directly. The
 local-only `npm run wireframe` mode shows labeled placeholders using the same
 layout, without a yellow banner. The preview retains a noindex marker. `npm run build` never emits placeholders; no
 photograph markup is emitted until approved photographs are provided in
-`photos.js`. Keep branding assets and font licenses unchanged.
+`photos.js`. The approved initials tiles (RL and BVD) are not photo placeholders. Keep branding assets and font licenses unchanged.
 
 Check announced tournaments and open E-Board applications, the old routes,
 all internal links, accessibility and responsiveness before changing production.

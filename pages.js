@@ -117,10 +117,12 @@ function about(photos, {photoPreview = false} = {}) {
   const members = new Map();
   for (const [names, role] of club.board)
     for (const name of names.split(' / ')) members.set(name, [...(members.get(name) || []), role]);
-  const complete = members.size > 0 && [...members.keys()].every(name => photos.board[name]);
+  const approvedInitials = { 'Ron Lui': 'RL', 'Bryan Da Silva': 'BVD' };
+  const complete = members.size > 0 && [...members.keys()].every(name =>
+    photos.board[name] || Object.hasOwn(approvedInitials, name));
   const partial = photoPreview && photos.previewPartialBoard === true;
   const portrait = name => photos.board[name] ? photoImage(photos.board[name], 'photo portrait')
-    : `<div class="portrait portrait-initials" aria-hidden="true">${escape(name.split(/\s+/).map(part => part[0]).join(''))}</div>`;
+    : `<div class="portrait portrait-initials" aria-hidden="true">${escape(approvedInitials[name] ?? name.split(/\s+/).map(part => part[0]).join(''))}</div>`;
   const roster = complete || partial
     ? `<ul class="yearbook">${[...members].map(([name, roles]) => `<li>${portrait(name)}<h3>${escape(name)}</h3>${roles.map(role => `<p>${escape(role)}</p>`).join('')}</li>`).join('')}</ul>`
     : `<dl class="roster">${club.board.map(([names, role]) => `<div><dt>${escape(role)}</dt><dd>${escape(names)}</dd></div>`).join('')}</dl>`;
